@@ -18,10 +18,25 @@ class LabTestRequest(models.Model):
         required=True,
         tracking=True,
         index=True,
+        check_company=True,
     )
     request_type = fields.Selection(selection="_selection_request_type", default=lambda self: self._default_request_type_code(), required=True, tracking=True, index=True)
-    client_partner_id = fields.Many2one("res.partner", string="Institution / Client", tracking=True, index=True)
-    patient_id = fields.Many2one("lab.patient", string="Patient", tracking=True, index=True)
+    client_partner_id = fields.Many2one(
+        "res.partner",
+        string="Institution / Client",
+        tracking=True,
+        index=True,
+        check_company=True,
+        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+    )
+    patient_id = fields.Many2one(
+        "lab.patient",
+        string="Patient",
+        tracking=True,
+        index=True,
+        check_company=True,
+        domain="[('company_id', '=', company_id)]",
+    )
     patient_name = fields.Char(string="Patient Name", tracking=True)
     patient_identifier = fields.Char(string="Patient ID / Passport", index=True)
     patient_birthdate = fields.Date(string="Date of Birth")
@@ -31,14 +46,25 @@ class LabTestRequest(models.Model):
     )
     patient_phone = fields.Char(string="Patient Phone")
 
-    physician_partner_id = fields.Many2one("lab.physician", string="Physician", tracking=True)
+    physician_partner_id = fields.Many2one(
+        "lab.physician",
+        string="Physician",
+        tracking=True,
+        check_company=True,
+        domain="[('company_id', '=', company_id)]",
+    )
     physician_name = fields.Char(string="Physician")
     requested_collection_date = fields.Datetime(
         string="Requested Collection Time",
         default=fields.Datetime.now,
         tracking=True,
     )
-    preferred_template_id = fields.Many2one("lab.report.template", string="Preferred Report Template")
+    preferred_template_id = fields.Many2one(
+        "lab.report.template",
+        string="Preferred Report Template",
+        check_company=True,
+        domain="[('company_id', '=', company_id), ('active', '=', True)]",
+    )
     priority = fields.Selection(selection="_selection_priority", default=lambda self: self._default_priority_code(), required=True, tracking=True)
     sample_type = fields.Selection(
         selection="_selection_sample_type",
@@ -222,6 +248,29 @@ class LabTestRequest(models.Model):
             if rec.request_type == "institution" and not rec.client_partner_id:
                 raise ValidationError(_("Institution request must select Institution / Client."))
 
+    @api.constrains(
+        "company_id",
+        "requester_partner_id",
+        "client_partner_id",
+        "patient_id",
+        "physician_partner_id",
+        "preferred_template_id",
+    )
+    def _check_company_consistency(self):
+        for rec in self:
+            company = rec.company_id
+            if not company:
+                continue
+            for partner in (rec.requester_partner_id, rec.client_partner_id):
+                if partner.company_id and partner.company_id != company:
+                    raise ValidationError(_("Requester and institution must belong to the same company as the request."))
+            if rec.patient_id and rec.patient_id.company_id != company:
+                raise ValidationError(_("Patient must belong to the same company as the request."))
+            if rec.physician_partner_id and rec.physician_partner_id.company_id != company:
+                raise ValidationError(_("Physician must belong to the same company as the request."))
+            if rec.preferred_template_id and rec.preferred_template_id.company_id != company:
+                raise ValidationError(_("Report template must belong to the same company as the request."))
+
     @api.constrains("line_ids")
     def _check_lines(self):
         for rec in self:
@@ -251,11 +300,30 @@ class LabTestRequest(models.Model):
             if vals.get("name", "New") == "New":
                 vals["name"] = seq_model.next_by_code("lab.test.request") or "New"
             if not vals.get("preferred_template_id"):
+                company = self.env["res.company"].browse(vals.get("company_id")) or self.env.company
                 client_partner = self.env["res.partner"].browse(vals.get("client_partner_id")).commercial_partner_id
                 if client_partner and client_partner.lab_default_report_template_id:
-                    vals["preferred_template_id"] = client_partner.lab_default_report_template_id.id
-                else:
-                    default_template = self.env.ref("laboratory_management.report_template_classic", raise_if_not_found=False)
+                    template = client_partner.lab_default_report_template_id
+                    if template.company_id == company:
+                        vals["preferred_template_id"] = template.id
+                if not vals.get("preferred_template_id"):
+                    default_template = (
+                        self.env["lab.report.template"]
+                        .sudo()
+                        .with_company(company)
+                        .search(
+                            [
+                                ("code", "=", "classic"),
+                                ("active", "=", True),
+                                ("company_id", "=", company.id),
+                            ],
+                            limit=1,
+                        )
+                    )
+                    if not default_template:
+                        default_template = self.env.ref("laboratory_management.report_template_classic", raise_if_not_found=False)
+                        if default_template and default_template.company_id != company:
+                            default_template = self.env["lab.report.template"]
                     if default_template:
                         vals["preferred_template_id"] = default_template.id
         records = super().create(vals_list)
@@ -837,8 +905,14 @@ class LabTestRequestLine(models.Model):
         "lab.service",
         string="Service",
         domain="[('id', 'in', allowed_service_ids)]",
+        check_company=True,
     )
-    profile_id = fields.Many2one("lab.profile", string="Panel", domain="[('id', 'in', allowed_profile_ids)]")
+    profile_id = fields.Many2one(
+        "lab.profile",
+        string="Panel",
+        domain="[('id', 'in', allowed_profile_ids)]",
+        check_company=True,
+    )
     allowed_service_ids = fields.Many2many("lab.service", compute="_compute_allowed_catalog_ids", compute_sudo=True)
     allowed_profile_ids = fields.Many2many("lab.profile", compute="_compute_allowed_catalog_ids", compute_sudo=True)
 
@@ -947,6 +1021,10 @@ class LabTestRequestLine(models.Model):
                         _("Profile %(profile)s is not allowed for request type %(request_type)s.")
                         % {"profile": rec.profile_id.display_name, "request_type": rec.request_id.request_type}
                     )
+                if rec.service_id and rec.service_id.company_id != rec.request_id.company_id:
+                    raise ValidationError(_("Service must belong to the same company as the request."))
+                if rec.profile_id and rec.profile_id.company_id != rec.request_id.company_id:
+                    raise ValidationError(_("Panel must belong to the same company as the request."))
 
     def expand_to_services(self):
         self.ensure_one()

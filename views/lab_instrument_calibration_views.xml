@@ -188,6 +188,52 @@
             <xpath expr="//page[@name='product_information']/group/group[1]" position="inside">
                 <button name="action_create_lab_instrument" type="object" string="Create Lab Instrument" class="btn-primary" invisible="lab_instrument_count != 0"/>
             </xpath>
+            <xpath expr="//page[@name='product_information']//field[@name='serial_no']" position="after">
+                <field name="lab_internal_number"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_maintenance_equipment_list_inherit_lab_internal_number" model="ir.ui.view">
+        <field name="name">maintenance.equipment.list.inherit.lab.internal.number</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='serial_no']" position="after">
+                <field name="lab_internal_number" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_maintenance_equipment_kanban_inherit_lab_internal_number" model="ir.ui.view">
+        <field name="name">maintenance.equipment.kanban.inherit.lab.internal.number</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='serial_no']" position="after">
+                <field t-if="record.lab_internal_number.raw_value" name="lab_internal_number"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_maintenance_equipment_search_inherit_lab_internal_number" model="ir.ui.view">
+        <field name="name">maintenance.equipment.search.inherit.lab.internal.number</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search/field[@name='name']" position="attributes">
+                <attribute name="filter_domain">[
+                    '|', '|', '|', '|',
+                    ('name', 'ilike', self),
+                    ('model', 'ilike', self),
+                    ('serial_no', 'ilike', self),
+                    ('partner_ref', 'ilike', self),
+                    ('lab_internal_number', 'ilike', self)
+                ]</attribute>
+            </xpath>
+            <xpath expr="//search/field[@name='name']" position="after">
+                <field name="lab_internal_number" string="Internal Number"/>
+            </xpath>
         </field>
     </record>
 

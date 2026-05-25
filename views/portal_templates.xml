@@ -5,50 +5,37 @@
             <section class="lab-portal-hero">
                 <div class="lab-portal-hero__intro">
                     <span class="lab-portal-eyebrow">Laboratory Portal</span>
-                    <h2>Requests, reports, billing and follow-up in one place</h2>
-                    <p>Use the dashboard for daily work, then move into request, report and invoice details when needed.</p>
+                    <h2>Medical testing, from request to report</h2>
+                    <p>Start a new request, follow sample progress, read H5 reports, and download PDF reports from one focused workspace.</p>
                 </div>
                 <div class="lab-portal-hero__actions">
-                    <a href="/my/lab/dashboard" class="btn btn-primary">Open Lab Dashboard</a>
+                    <a href="/my/lab/dashboard" class="btn btn-primary">Open Dashboard</a>
+                    <a href="/my/lab/requests/new" class="btn btn-outline-primary">Start New Request</a>
+                    <a href="/my/lab/samples?filterby=reported" class="btn btn-outline-primary">View Reports</a>
                 </div>
             </section>
-        </xpath>
-        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
-            <t t-call="portal.portal_docs_entry">
-                <t t-set="icon" t-value="'/laboratory_management/static/src/img/portal_lab_reports.svg'"/>
-                <t t-set="title">Lab Reports</t>
-                <t t-set="url" t-value="'/my/lab/samples'"/>
-                <t t-set="text">Track sample status and view released reports</t>
-                <t t-set="placeholder_count" t-value="'lab_sample_count'"/>
-            </t>
-            <t t-call="portal.portal_docs_entry">
-                <t t-set="icon" t-value="'/web/static/img/icons/money.png'"/>
-                <t t-set="title">Request Invoices</t>
-                <t t-set="url" t-value="'/my/lab/invoices'"/>
-                <t t-set="text">Check invoice balances and submit payment references</t>
-                <t t-set="placeholder_count" t-value="'lab_request_invoice_count'"/>
-            </t>
-            <t t-call="portal.portal_docs_entry">
-                <t t-set="icon" t-value="'/web/static/img/icons/cart.png'"/>
-                <t t-set="title">Professional Purchase</t>
-                <t t-set="url" t-value="'/my/lab/professional/purchase'"/>
-                <t t-set="text">Professional customers create lab service purchase orders</t>
-                <t t-set="placeholder_count" t-value="'0'"/>
-            </t>
-            <t t-call="portal.portal_docs_entry">
-                <t t-set="icon" t-value="'/web/static/img/icons/clock.png'"/>
-                <t t-set="title">Custody Batches</t>
-                <t t-set="url" t-value="'/my/lab/custody/batches'"/>
-                <t t-set="text">Track handover and receive session progress</t>
-                <t t-set="placeholder_count" t-value="'lab_custody_batch_count'"/>
-            </t>
-            <t t-call="portal.portal_docs_entry">
-                <t t-set="icon" t-value="'/web/static/img/icons/settings.png'"/>
-                <t t-set="title">Custody Investigations</t>
-                <t t-set="url" t-value="'/my/lab/custody/investigations'"/>
-                <t t-set="text">Follow investigation, CAPA and closure status</t>
-                <t t-set="placeholder_count" t-value="'lab_custody_investigation_count'"/>
-            </t>
+            <section class="lab-portal-home" aria-label="Laboratory portal shortcuts">
+                <a href="/my/lab/dashboard" class="lab-portal-home-card lab-portal-home-card--primary">
+                    <span class="lab-portal-card-icon">01</span>
+                    <strong>Guided Dashboard</strong>
+                    <span>Use one mobile-friendly starting point for requests, tracking, reports, and billing.</span>
+                </a>
+                <a href="/my/lab/requests/new" class="lab-portal-home-card">
+                    <span class="lab-portal-card-icon">02</span>
+                    <strong>Start New Request</strong>
+                    <span>Create specimen and test combinations with attachments and custom forms.</span>
+                </a>
+                <a href="/my/lab/requests" class="lab-portal-home-card">
+                    <span class="lab-portal-card-icon">03</span>
+                    <strong>Track Requests</strong>
+                    <span>Follow submitted requests from review through accessioning and completion.</span>
+                </a>
+                <a href="/my/lab/samples?filterby=reported" class="lab-portal-home-card">
+                    <span class="lab-portal-card-icon">04</span>
+                    <strong>Read Reports</strong>
+                    <span>Open released H5 reports and download the official PDF report when needed.</span>
+                </a>
+            </section>
         </xpath>
     </template>
 
@@ -58,13 +45,21 @@
                 <div class="lab-dashboard-header">
                     <div>
                         <span class="lab-portal-eyebrow">Laboratory</span>
-                        <h2 class="mb-1">Control Dashboard</h2>
-                        <p class="text-muted mb-0">Monitor requests, active samples, released reports and open billing items.</p>
+                        <h2 class="mb-1">Portal Control Dashboard</h2>
+                        <p class="text-muted mb-0">A guided starting point for medical test requests, status tracking, report reading, and billing follow-up.</p>
+                        <p class="lab-dashboard-header__hint mb-0">Recommended flow: submit request -> track request -> track sample -> read H5 report -> download PDF if needed.</p>
                     </div>
                     <div class="lab-dashboard-header__actions">
-                        <a href="/my/lab/requests/new" class="btn btn-primary">New Request</a>
+                        <a href="/my/lab/requests/new" class="btn btn-primary">Start New Request</a>
+                        <a href="/my/lab/requests" class="btn btn-outline-primary">Track Requests</a>
                         <a href="/my/lab/samples" class="btn btn-outline-primary">Browse Reports</a>
                     </div>
+                </div>
+                <div class="lab-portal-flow">
+                    <a href="/my/lab/requests/new"><span>1</span><strong>Apply</strong><small>Create a request</small></a>
+                    <a href="/my/lab/requests"><span>2</span><strong>Track</strong><small>Review lifecycle</small></a>
+                    <a href="/my/lab/samples?filterby=active"><span>3</span><strong>Sample</strong><small>Follow processing</small></a>
+                    <a href="/my/lab/samples?filterby=reported"><span>4</span><strong>Report</strong><small>Read H5 / download PDF</small></a>
                 </div>
                 <div class="lab-dashboard-grid">
                     <div class="lab-dashboard-stat">
@@ -196,9 +191,12 @@
             <div class="lab-page-header">
                 <div>
                     <h3 class="mb-1">Lab Reports</h3>
-                    <p class="text-muted mb-0">Released reports, active accessions and withdrawn publications.</p>
+                    <p class="text-muted mb-0">Search active samples, open released H5 reports, and download PDF packages.</p>
                 </div>
-                <a href="/my/lab/dashboard" class="btn btn-outline-primary">Dashboard</a>
+                <div class="lab-dashboard-header__actions">
+                    <a href="/my/lab/requests/new" class="btn btn-primary">New Request</a>
+                    <a href="/my/lab/dashboard" class="btn btn-outline-primary">Dashboard</a>
+                </div>
             </div>
             <div class="lab-filter-chips">
                 <a t-foreach="filters.items()" t-as="flt" t-att-href="'/my/lab/samples?filterby=%s&amp;sortby=%s' % (flt[0], sortby)" t-att-class="'lab-filter-chip active' if filterby == flt[0] else 'lab-filter-chip'"><t t-esc="flt[1]['label']"/></a>
@@ -242,7 +240,7 @@
                     </div>
                 </div>
                 <div class="lab-table-card">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 lab-responsive-table">
                     <thead>
                         <tr>
                             <th class="text-center" style="width:48px;">
@@ -253,11 +251,12 @@
                             <th>Status</th>
                             <th>Collected At</th>
                             <th>Reported At</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr t-foreach="records" t-as="rec">
-                            <td class="text-center">
+                            <td class="text-center" data-label="Select">
                                 <input
                                     t-if="rec.state in ('verified', 'reported') and rec.report_publication_state == 'active'"
                                     class="form-check-input js-sample-zip-check"
@@ -266,11 +265,19 @@
                                     t-att-value="rec.id"
                                 />
                             </td>
-                            <td><a t-att-href="'/my/lab/samples/%s' % rec.id"><t t-esc="rec.name"/></a></td>
-                            <td><t t-esc="rec.patient_id.name"/></td>
-                            <td><span class="lab-badge"><t t-esc="dict(rec._fields['state'].selection).get(rec.state)"/></span></td>
-                            <td><t t-esc="rec.collection_date or '-'"/></td>
-                            <td><t t-esc="rec.report_date or '-'"/></td>
+                            <td data-label="Accession"><a t-att-href="'/my/lab/samples/%s' % rec.id"><t t-esc="rec.name"/></a></td>
+                            <td data-label="Patient"><t t-esc="rec.patient_id.name"/></td>
+                            <td data-label="Status"><span class="lab-badge"><t t-esc="dict(rec._fields['state'].selection).get(rec.state)"/></span></td>
+                            <td data-label="Collected At"><t t-esc="rec.collection_date or '-'"/></td>
+                            <td data-label="Reported At"><t t-esc="rec.report_date or '-'"/></td>
+                            <td data-label="Action">
+                                <a t-att-href="'/my/lab/samples/%s' % rec.id" class="btn btn-sm btn-outline-primary">Details</a>
+                                <a
+                                    t-if="rec.state in ('verified', 'reported') and rec.report_publication_state == 'active'"
+                                    t-att-href="'/my/lab/samples/%s/report/h5' % rec.id"
+                                    class="btn btn-sm btn-primary ms-1"
+                                >H5 Report</a>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -300,6 +307,44 @@
                     This report is withdrawn and currently unavailable for external access.
                 </div>
             </t>
+            <section t-if="portal_sample_guidance" t-att-class="'lab-guidance-card lab-guidance-card--%s mb-3' % portal_sample_guidance.get('variant', 'info')">
+                <div>
+                    <span class="lab-portal-eyebrow">Next Step</span>
+                    <h5><t t-esc="portal_sample_guidance.get('title')"/></h5>
+                    <p><t t-esc="portal_sample_guidance.get('message')"/></p>
+                </div>
+                <div class="lab-guidance-card__actions">
+                    <a
+                        t-if="portal_sample_guidance.get('action_label') and portal_sample_guidance.get('action_url')"
+                        t-att-href="portal_sample_guidance.get('action_url')"
+                        class="btn btn-primary"
+                    ><t t-esc="portal_sample_guidance.get('action_label')"/></a>
+                    <a
+                        t-if="portal_sample_guidance.get('secondary_label') and portal_sample_guidance.get('secondary_url')"
+                        t-att-href="portal_sample_guidance.get('secondary_url')"
+                        class="btn btn-outline-primary"
+                    ><t t-esc="portal_sample_guidance.get('secondary_label')"/></a>
+                </div>
+            </section>
+            <t t-set="sample_step_order" t-value="['draft', 'received', 'in_progress', 'to_verify', 'verified', 'reported']"/>
+            <t t-set="sample_step_labels" t-value="dict(record._fields['state'].selection)"/>
+            <t t-set="sample_state_index" t-value="sample_step_order.index(record.state) if record.state in sample_step_order else -1"/>
+            <section class="lab-info-card mb-3">
+                <div class="lab-dashboard-panel__header">
+                    <h5 class="mb-0">Sample Progress</h5>
+                    <span class="lab-badge"><t t-esc="sample_step_labels.get(record.state, record.state)"/></span>
+                </div>
+                <div class="lab-status-path lab-status-path--sample">
+                    <div
+                        t-foreach="sample_step_order"
+                        t-as="step"
+                        t-att-class="'lab-status-node %s' % ('is-done' if step_index &lt; sample_state_index else ('is-current' if step == record.state else ''))"
+                    >
+                        <span><t t-esc="step_index + 1"/></span>
+                        <strong><t t-esc="sample_step_labels.get(step, step)"/></strong>
+                    </div>
+                </div>
+            </section>
             <div class="lab-info-grid mb-3">
                 <section class="lab-info-card">
                     <h5>Case Summary</h5>
@@ -336,9 +381,9 @@
                 <tbody>
                     <tr t-foreach="record.analysis_ids.filtered(lambda l: l.service_id.code != 'HPV_GENO_INTERP')" t-as="line">
                         <td><t t-esc="line.service_id.name"/></td>
-                        <td><t t-esc="line.result_value or '-'"/> <t t-esc="line.unit or ''"/></td>
+                        <td><t t-esc="line.report_result_display or '-'"/></td>
                         <td><t t-esc="line.ref_min"/> - <t t-esc="line.ref_max"/></td>
-                        <td><t t-esc="dict(line._fields['binary_interpretation'].selection).get(line.binary_interpretation) if line.binary_interpretation else dict(line._fields['result_flag'].selection).get(line.result_flag)"/></td>
+                        <td><t t-esc="line.report_interpretation_display or '-'"/></td>
                         <td><t t-esc="dict(line._fields['state'].selection).get(line.state)"/></td>
                     </tr>
                 </tbody>
@@ -348,6 +393,24 @@
                 <p class="mb-1"><strong>Panel Interpretation:</strong> <t t-esc="record.panel_interpretation_summary or '-'"/></p>
                 <p class="mb-0"><strong>Detected Items:</strong> <t t-esc="record.panel_detected_items or '-'"/></p>
             </div>
+            <t t-if="record.timeline_ids">
+                <section class="lab-info-card mt-3">
+                    <div class="lab-dashboard-panel__header">
+                        <h5 class="mb-0">Sample Timeline</h5>
+                        <span class="text-muted">Latest events</span>
+                    </div>
+                    <div class="lab-portal-timeline">
+                        <div t-foreach="record.timeline_ids[:8]" t-as="timeline_event" class="lab-portal-timeline__item">
+                            <span class="lab-portal-timeline__dot"></span>
+                            <div>
+                                <strong><t t-esc="dict(timeline_event._fields['event_type'].selection).get(timeline_event.event_type, timeline_event.event_type)"/></strong>
+                                <p class="mb-1"><t t-esc="timeline_event.note"/></p>
+                                <small class="text-muted"><t t-esc="timeline_event.event_time"/> - <t t-esc="timeline_event.user_id.name"/></small>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </t>
             <t t-if="record.ai_portal_visible">
                 <div class="card mt-3">
                     <div class="card-header"><strong>AI Interpretation (Preview)</strong></div>
@@ -375,6 +438,44 @@
                     This report is withdrawn and currently unavailable for external access.
                 </div>
             </t>
+            <section t-if="portal_sample_guidance" t-att-class="'lab-guidance-card lab-guidance-card--%s mb-3' % portal_sample_guidance.get('variant', 'info')">
+                <div>
+                    <span class="lab-portal-eyebrow">Next Step</span>
+                    <h5><t t-esc="portal_sample_guidance.get('title')"/></h5>
+                    <p><t t-esc="portal_sample_guidance.get('message')"/></p>
+                </div>
+                <div class="lab-guidance-card__actions">
+                    <a
+                        t-if="portal_sample_guidance.get('action_label') and portal_sample_guidance.get('action_url')"
+                        t-att-href="portal_sample_guidance.get('action_url')"
+                        class="btn btn-primary"
+                    ><t t-esc="portal_sample_guidance.get('action_label')"/></a>
+                    <a
+                        t-if="portal_sample_guidance.get('secondary_label') and portal_sample_guidance.get('secondary_url')"
+                        t-att-href="portal_sample_guidance.get('secondary_url')"
+                        class="btn btn-outline-primary"
+                    ><t t-esc="portal_sample_guidance.get('secondary_label')"/></a>
+                </div>
+            </section>
+            <t t-set="sample_step_order" t-value="['draft', 'received', 'in_progress', 'to_verify', 'verified', 'reported']"/>
+            <t t-set="sample_step_labels" t-value="dict(record._fields['state'].selection)"/>
+            <t t-set="sample_state_index" t-value="sample_step_order.index(record.state) if record.state in sample_step_order else -1"/>
+            <section class="lab-info-card mb-3">
+                <div class="lab-dashboard-panel__header">
+                    <h5 class="mb-0">Sample Progress</h5>
+                    <span class="lab-badge"><t t-esc="sample_step_labels.get(record.state, record.state)"/></span>
+                </div>
+                <div class="lab-status-path lab-status-path--sample">
+                    <div
+                        t-foreach="sample_step_order"
+                        t-as="step"
+                        t-att-class="'lab-status-node %s' % ('is-done' if step_index &lt; sample_state_index else ('is-current' if step == record.state else ''))"
+                    >
+                        <span><t t-esc="step_index + 1"/></span>
+                        <strong><t t-esc="sample_step_labels.get(step, step)"/></strong>
+                    </div>
+                </div>
+            </section>
 
             <div class="lab-info-grid mb-3">
                 <section class="lab-info-card">
@@ -427,10 +528,10 @@
                 <tbody>
                     <tr t-foreach="record.analysis_ids.filtered(lambda l: l.service_id.code != 'HPV_GENO_INTERP')" t-as="line">
                         <td><t t-esc="line.service_id.name"/></td>
-                        <td><t t-esc="line.result_value or '-'"/></td>
-                        <td><t t-esc="line.unit or '-'"/></td>
+                        <td><t t-esc="line.report_result_display or '-'"/></td>
+                        <td><t t-esc="'-' if line.result_component_count else (line.unit or '-')"/></td>
                         <td><t t-esc="line.ref_min"/> - <t t-esc="line.ref_max"/></td>
-                        <td><t t-esc="dict(line._fields['binary_interpretation'].selection).get(line.binary_interpretation) if line.binary_interpretation else dict(line._fields['result_flag'].selection).get(line.result_flag)"/></td>
+                        <td><t t-esc="line.report_interpretation_display or '-'"/></td>
                         <td><t t-esc="dict(line._fields['state'].selection).get(line.state)"/></td>
                     </tr>
                 </tbody>
@@ -440,6 +541,24 @@
                 <p class="mb-1"><strong>Panel Interpretation:</strong> <t t-esc="record.panel_interpretation_summary or '-'"/></p>
                 <p class="mb-0"><strong>Detected Items:</strong> <t t-esc="record.panel_detected_items or '-'"/></p>
             </div>
+            <t t-if="record.timeline_ids">
+                <section class="lab-info-card mt-3">
+                    <div class="lab-dashboard-panel__header">
+                        <h5 class="mb-0">Sample Timeline</h5>
+                        <span class="text-muted">Latest events</span>
+                    </div>
+                    <div class="lab-portal-timeline">
+                        <div t-foreach="record.timeline_ids[:8]" t-as="timeline_event" class="lab-portal-timeline__item">
+                            <span class="lab-portal-timeline__dot"></span>
+                            <div>
+                                <strong><t t-esc="dict(timeline_event._fields['event_type'].selection).get(timeline_event.event_type, timeline_event.event_type)"/></strong>
+                                <p class="mb-1"><t t-esc="timeline_event.note"/></p>
+                                <small class="text-muted"><t t-esc="timeline_event.event_time"/> - <t t-esc="timeline_event.user_id.name"/></small>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </t>
 
             <div class="card mt-4">
                 <div class="card-header d-flex justify-content-between align-items-center">
@@ -789,22 +908,47 @@
             <div class="lab-page-header">
                 <div>
                     <h3 class="mb-1">Test Requests</h3>
-                    <p class="text-muted mb-0">Create, review and track request lifecycle.</p>
+                    <p class="text-muted mb-0">Submit new laboratory requests and track review, collection, testing, and completion status.</p>
                 </div>
-                <a href="/my/lab/requests/new" class="btn btn-primary">New Request</a>
+                <div class="lab-dashboard-header__actions">
+                    <a href="/my/lab/requests/new" class="btn btn-primary">New Request</a>
+                    <a href="/my/lab/samples" class="btn btn-outline-primary">Reports</a>
+                </div>
             </div>
             <div class="lab-filter-chips">
                 <a t-foreach="filters.items()" t-as="flt" t-att-href="'/my/lab/requests?filterby=%s&amp;sortby=%s' % (flt[0], sortby)" t-att-class="'lab-filter-chip active' if filterby == flt[0] else 'lab-filter-chip'"><t t-esc="flt[1]['label']"/></a>
             </div>
+            <form action="/my/lab/requests" method="get" class="lab-search-panel mb-3">
+                <input type="hidden" name="filterby" t-att-value="filterby"/>
+                <input type="hidden" name="sortby" t-att-value="sortby"/>
+                <div class="row g-2">
+                    <div class="col-12 col-md-5">
+                        <input type="text" class="form-control" name="q" t-att-value="q" placeholder="Search request number, patient, ID or phone"/>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <input type="date" class="form-control" name="date_from" t-att-value="date_from"/>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <input type="date" class="form-control" name="date_to" t-att-value="date_to"/>
+                    </div>
+                    <div class="col-12 col-md-1 d-grid">
+                        <button type="submit" class="btn btn-outline-primary">Go</button>
+                    </div>
+                </div>
+            </form>
             <t t-if="request.params.get('bulk_created')">
                 <div class="alert alert-success">Bulk import completed. Created <t t-esc="request.params.get('bulk_created')"/> request(s).</div>
             </t>
             <t t-if="not records">
-                <div class="lab-empty-state">No test request records found for this filter.</div>
+                <div class="lab-empty-state">
+                    <strong>No test request records found for this filter.</strong>
+                    <div class="mt-2">Start a new request or clear search filters to see older records.</div>
+                    <a href="/my/lab/requests/new" class="btn btn-primary btn-sm mt-3">Start New Request</a>
+                </div>
             </t>
             <t t-if="records">
                 <div class="lab-table-card">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 lab-responsive-table">
                     <thead>
                         <tr>
                             <th>Request No.</th>
@@ -814,17 +958,19 @@
                             <th>Estimated Report</th>
                             <th>Amount</th>
                             <th>State</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr t-foreach="records" t-as="rec">
-                            <td><a t-att-href="'/my/lab/requests/%s' % rec.id"><t t-esc="rec.name"/></a></td>
-                            <td><t t-esc="rec.patient_id.name or rec.patient_name or '-'"/></td>
-                            <td><t t-esc="dict(request.env['lab.master.data.mixin'].sudo()._selection_priority()).get(rec.priority, rec.priority)"/></td>
-                            <td><t t-esc="rec.requested_collection_date or '-'"/></td>
-                            <td><t t-esc="rec.estimated_report_date or '-'"/></td>
-                            <td><t t-esc="rec.amount_total"/> <t t-esc="rec.currency_id.name"/></td>
-                            <td><span class="lab-badge"><t t-esc="dict(rec._fields['state'].selection).get(rec.state)"/></span></td>
+                            <td data-label="Request No."><a t-att-href="'/my/lab/requests/%s' % rec.id"><t t-esc="rec.name"/></a></td>
+                            <td data-label="Patient"><t t-esc="rec.patient_id.name or rec.patient_name or '-'"/></td>
+                            <td data-label="Priority"><t t-esc="dict(request.env['lab.master.data.mixin'].sudo()._selection_priority()).get(rec.priority, rec.priority)"/></td>
+                            <td data-label="Collection"><t t-esc="rec.requested_collection_date or '-'"/></td>
+                            <td data-label="Estimated Report"><t t-esc="rec.estimated_report_date or '-'"/></td>
+                            <td data-label="Amount"><t t-esc="rec.amount_total"/> <t t-esc="rec.currency_id.name"/></td>
+                            <td data-label="State"><span class="lab-badge"><t t-esc="dict(rec._fields['state'].selection).get(rec.state)"/></span></td>
+                            <td data-label="Action"><a t-att-href="'/my/lab/requests/%s' % rec.id" class="btn btn-sm btn-outline-primary">Open</a></td>
                         </tr>
                     </tbody>
                 </table>
@@ -847,13 +993,13 @@
                 <div class="alert alert-danger">Please select a service.</div>
             </t>
             <t t-if="request.params.get('error') == 'profile'">
-                <div class="alert alert-danger">Please select a profile.</div>
+                <div class="alert alert-danger">Please select a panel.</div>
             </t>
             <t t-if="request.params.get('error') == 'services'">
                 <div class="alert alert-danger">Please select at least one service.</div>
             </t>
             <t t-if="request.params.get('error') == 'profiles'">
-                <div class="alert alert-danger">Please select at least one profile.</div>
+                <div class="alert alert-danger">Please select at least one panel.</div>
             </t>
             <t t-if="request.params.get('error') == 'combination'">
                 <div class="alert alert-danger">Please add at least one specimen with selected tests.</div>
@@ -879,10 +1025,10 @@
                 <div class="lab-request-step"><span>3</span><strong>Forms and Attachments</strong></div>
                 <div class="lab-request-step"><span>4</span><strong>Submit</strong></div>
             </div>
-            <form id="lab_test_request_form" action="/my/lab/requests/new" method="post" enctype="multipart/form-data" class="card">
+            <form id="lab_test_request_form" action="/my/lab/requests/new" method="post" enctype="multipart/form-data" class="card lab-request-card">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <div class="card-body">
-                    <div class="js-request-step-panel" data-step-panel="1">
+                    <div class="js-request-step-panel lab-request-step-panel" data-step-panel="1">
                         <h5>Basic Information</h5>
                         <div class="row">
                             <div class="col-md-6 mb-2">
@@ -943,7 +1089,7 @@
                             <button type="button" class="btn btn-primary js-request-next" data-next-step="2">Next</button>
                         </div>
                     </div>
-                    <div class="js-request-step-panel" data-step-panel="2" style="display:none;">
+                    <div class="js-request-step-panel lab-request-step-panel" data-step-panel="2" style="display:none;">
                         <h5>Specimen and Test Combinations</h5>
                         <input type="hidden" name="specimen_payload_json" id="specimen_payload_json"/>
                         <input type="hidden" name="dynamic_form_payload_json" id="dynamic_form_payload_json"/>
@@ -956,7 +1102,7 @@
                             <button type="button" class="btn btn-primary js-request-next" data-next-step="3">Next</button>
                         </div>
                     </div>
-                    <div class="js-request-step-panel" data-step-panel="3" style="display:none;">
+                    <div class="js-request-step-panel lab-request-step-panel" data-step-panel="3" style="display:none;">
                         <div id="dynamic_form_section" class="mt-3" style="display:none;">
                             <h5>Custom Forms</h5>
                             <div id="dynamic_form_container"></div>
@@ -977,10 +1123,11 @@
                             <button type="button" class="btn btn-primary js-request-next" data-next-step="4">Review Submit</button>
                         </div>
                     </div>
-                    <div class="js-request-step-panel" data-step-panel="4" style="display:none;">
+                    <div class="js-request-step-panel lab-request-step-panel" data-step-panel="4" style="display:none;">
                         <section class="lab-info-card">
                             <h5 class="mb-2">Submission</h5>
                             <p class="text-muted mb-3">The request will be created from the information entered in previous steps. Attachments and dynamic forms will be submitted together.</p>
+                            <div id="lab_request_review_summary" class="lab-review-summary mb-3" aria-live="polite"></div>
                             <div class="form-check mt-2">
                                 <input class="form-check-input" type="checkbox" name="submit_now" id="submit_now" checked="checked"/>
                                 <label class="form-check-label" for="submit_now">Submit request immediately</label>
@@ -1058,26 +1205,47 @@
                         var patientPhoneInput = form ? form.querySelector('input[name="patient_phone"]') : null;
                         var physicianDepartmentSelect = document.getElementById("physician_department_id");
                         var physicianSelect = document.getElementById("physician_partner_id");
-                        var patientHint = document.getElementById("patient_lookup_hint");
-                        var stepPanels = Array.prototype.slice.call(form.querySelectorAll(".js-request-step-panel"));
-                        var stepIndicators = Array.prototype.slice.call(document.querySelectorAll(".lab-request-step"));
                         if (!form || !container || !addButton || !payloadInput || !dynamicPayloadInput || !dynamicSection || !dynamicContainer) {
                             return;
                         }
+                        var patientHint = document.getElementById("patient_lookup_hint");
+                        var reviewSummary = document.getElementById("lab_request_review_summary");
+                        var stepPanels = Array.prototype.slice.call(form.querySelectorAll(".js-request-step-panel"));
+                        var stepIndicators = Array.prototype.slice.call(document.querySelectorAll(".lab-request-step"));
+                        var currentStep = 1;
 
                         function setStep(stepNo) {
+                            var targetStep = Number(stepNo) || 1;
                             stepPanels.forEach(function (panel) {
-                                panel.style.display = String(panel.getAttribute("data-step-panel")) === String(stepNo) ? "" : "none";
+                                panel.style.display = String(panel.getAttribute("data-step-panel")) === String(targetStep) ? "" : "none";
                             });
                             stepIndicators.forEach(function (indicator, idx) {
-                                indicator.classList.toggle("is-active", idx + 1 === Number(stepNo));
+                                var stepIndex = idx + 1;
+                                indicator.classList.toggle("is-active", stepIndex === targetStep);
+                                indicator.classList.toggle("is-complete", stepIndex < targetStep);
+                                indicator.setAttribute("aria-current", stepIndex === targetStep ? "step" : "false");
                             });
+                            currentStep = targetStep;
+                            if (targetStep === 4) {
+                                renderReviewSummary();
+                            }
                             window.scrollTo({top: form.offsetTop - 24, behavior: "smooth"});
                         }
 
                         form.querySelectorAll(".js-request-next").forEach(function (btn) {
                             btn.addEventListener("click", function () {
-                                setStep(btn.getAttribute("data-next-step"));
+                                var nextStep = Number(btn.getAttribute("data-next-step")) || currentStep;
+                                if (currentStep === 1 && form.reportValidity && !form.reportValidity()) {
+                                    return;
+                                }
+                                if (currentStep === 2 && nextStep > currentStep && !buildSpecimenPayload().length) {
+                                    window.alert("Please add at least one specimen with selected tests.");
+                                    return;
+                                }
+                                if (nextStep >= 3) {
+                                    renderDynamicForms();
+                                }
+                                setStep(nextStep);
                             });
                         });
                         form.querySelectorAll(".js-request-prev").forEach(function (btn) {
@@ -1128,7 +1296,7 @@
                                 var label = (opt.textContent || "").trim();
                                 var formCodes = (opt.getAttribute("data-form-codes") || "").trim();
                                 rows.push(
-                                    '<div class="form-check">' +
+                                    '<div class="form-check lab-catalog-check" data-label="' + escapeHtml(label.toLowerCase()) + '">' +
                                     '<label class="form-check-label">' +
                                     '<input class="form-check-input ' + inputClass + ' me-2" type="checkbox" value="' + value + '" data-form-codes="' + formCodes + '">' +
                                     label +
@@ -1281,6 +1449,58 @@
                             }).join("");
                         }
 
+                        function buildSpecimenPayload() {
+                            var cards = container.querySelectorAll(".js-combo-card");
+                            var payload = [];
+                            cards.forEach(function (card) {
+                                var lineType = (card.querySelector(".js-combo-line-type").value || "service").trim();
+                                var lineNote = (card.querySelector(".js-combo-line-note").value || "").trim();
+                                var selectedServices = Array.from(card.querySelectorAll(".js-service-check:checked") || []).map(function (o) { return o.value; });
+                                var selectedProfiles = Array.from(card.querySelectorAll(".js-profile-check:checked") || []).map(function (o) { return o.value; });
+                                if (lineType === "service" && selectedServices.length === 0) {
+                                    return;
+                                }
+                                if (lineType === "profile" && selectedProfiles.length === 0) {
+                                    return;
+                                }
+                                var specimenRows = card.querySelectorAll(".js-specimen-row");
+                                specimenRows.forEach(function (row) {
+                                    var specimenRef = (row.querySelector(".js-specimen-ref").value || "").trim() || "SP1";
+                                    var specimenBarcode = (row.querySelector(".js-specimen-barcode").value || "").trim();
+                                    var specimenSampleType = (row.querySelector(".js-specimen-sample-type").value || "").trim();
+                                    payload.push({
+                                        specimen_ref: specimenRef,
+                                        specimen_barcode: specimenBarcode,
+                                        specimen_sample_type: specimenSampleType,
+                                        line_type: lineType,
+                                        service_ids: selectedServices,
+                                        profile_ids: selectedProfiles,
+                                        line_note: lineNote
+                                    });
+                                });
+                            });
+                            return payload;
+                        }
+
+                        function renderReviewSummary() {
+                            if (!reviewSummary) {
+                                return;
+                            }
+                            var payload = buildSpecimenPayload();
+                            var combinationCount = container.querySelectorAll(".js-combo-card").length;
+                            var specimenCount = payload.length;
+                            var serviceCount = container.querySelectorAll(".js-service-check:checked").length;
+                            var panelCount = container.querySelectorAll(".js-profile-check:checked").length;
+                            var attachmentInput = form.querySelector('input[name="request_attachments"]');
+                            var attachmentCount = attachmentInput && attachmentInput.files ? attachmentInput.files.length : 0;
+                            reviewSummary.innerHTML =
+                                '<div class="lab-review-summary__item"><span>Combinations</span><strong>' + combinationCount + '</strong></div>' +
+                                '<div class="lab-review-summary__item"><span>Specimens</span><strong>' + specimenCount + '</strong></div>' +
+                                '<div class="lab-review-summary__item"><span>Services</span><strong>' + serviceCount + '</strong></div>' +
+                                '<div class="lab-review-summary__item"><span>Panels</span><strong>' + panelCount + '</strong></div>' +
+                                '<div class="lab-review-summary__item"><span>Attachments</span><strong>' + attachmentCount + '</strong></div>';
+                        }
+
                         function addSpecimenRow(card) {
                             var specimenContainer = card.querySelector(".js-specimen-list");
                             var nextSpecimenIndex = specimenContainer.querySelectorAll(".js-specimen-row").length + 1;
@@ -1298,10 +1518,27 @@
                             });
                         }
 
+                        function bindCatalogSearch(card) {
+                            card.querySelectorAll(".js-catalog-search").forEach(function (input) {
+                                input.addEventListener("input", function () {
+                                    var targetSelector = input.getAttribute("data-target");
+                                    var target = targetSelector ? card.querySelector(targetSelector) : null;
+                                    var term = (input.value || "").trim().toLowerCase();
+                                    if (!target) {
+                                        return;
+                                    }
+                                    target.querySelectorAll(".lab-catalog-check").forEach(function (row) {
+                                        var label = row.getAttribute("data-label") || "";
+                                        row.style.display = !term || label.indexOf(term) >= 0 ? "" : "none";
+                                    });
+                                });
+                            });
+                        }
+
                         function addCard() {
                             var idx = container.querySelectorAll(".js-combo-card").length + 1;
                             var wrapper = document.createElement("div");
-                            wrapper.className = "card mb-2 js-combo-card";
+                            wrapper.className = "card mb-3 js-combo-card lab-combo-card";
                             wrapper.setAttribute("data-combo-index", String(idx));
                             wrapper.innerHTML =
                                 '<div class="card-body" style="background:#dfe8f5;border:1px solid #c2d0e4;border-radius:.5rem;">' +
@@ -1310,9 +1547,9 @@
                                 '<button type="button" class="btn btn-link text-danger p-0 js-remove-combo">Remove Combination</button>' +
                                 '</div>' +
                                 '<div class="row">' +
-                                '<div class="col-md-3 mb-2"><label class="form-label">Line Type</label><select class="form-select js-combo-line-type"><option value="service">Service</option><option value="profile">Profile</option></select></div>' +
-                                '<div class="col-md-9 mb-2 js-combo-service-group"><label class="form-label">Services</label><div class="border rounded bg-white p-2 js-combo-service-list" style="max-height:220px;overflow-y:auto;"></div></div>' +
-                                '<div class="col-md-9 mb-2 js-combo-profile-group" style="display:none;"><label class="form-label">Profiles</label><div class="border rounded bg-white p-2 js-combo-profile-list" style="max-height:220px;overflow-y:auto;"></div></div>' +
+                                '<div class="col-md-3 mb-2"><label class="form-label">Catalog Type</label><select class="form-select js-combo-line-type"><option value="service">Individual Services</option><option value="profile">Test Panel</option></select><small class="text-muted">Choose services directly or choose a prebuilt panel.</small></div>' +
+                                '<div class="col-md-9 mb-2 js-combo-service-group"><label class="form-label">Services</label><input type="search" class="form-control form-control-sm mb-2 js-catalog-search" data-target=".js-combo-service-list" placeholder="Search service name or code"/><div class="border rounded bg-white p-2 js-combo-service-list lab-catalog-scroll"></div></div>' +
+                                '<div class="col-md-9 mb-2 js-combo-profile-group" style="display:none;"><label class="form-label">Panels</label><input type="search" class="form-control form-control-sm mb-2 js-catalog-search" data-target=".js-combo-profile-list" placeholder="Search panel name or code"/><div class="border rounded bg-white p-2 js-combo-profile-list lab-catalog-scroll"></div></div>' +
                                 '<div class="col-md-12 mb-2"><label class="form-label">Combination Note</label><input type="text" class="form-control js-combo-line-note" placeholder="Optional note for this combination"/></div>' +
                                 '<div class="col-md-12"><div class="border rounded p-2 bg-white">' +
                                 '<div class="d-flex justify-content-between align-items-center mb-2"><strong>Specimens</strong><button type="button" class="btn btn-outline-secondary btn-sm js-add-specimen-in-combo">Add Specimen</button></div>' +
@@ -1322,6 +1559,7 @@
                             container.appendChild(wrapper);
                             wrapper.querySelector(".js-combo-service-list").innerHTML = serviceOptionsHtml;
                             wrapper.querySelector(".js-combo-profile-list").innerHTML = profileOptionsHtml;
+                            bindCatalogSearch(wrapper);
                             wrapper.querySelector(".js-combo-line-type").addEventListener("change", function () {
                                 toggleCard(wrapper);
                                 renderDynamicForms();
@@ -1384,37 +1622,13 @@
                         if (patientIdentifierInput) {
                             patientIdentifierInput.addEventListener("blur", lookupPatientByIdentifier);
                         }
+                        var attachmentInput = form.querySelector('input[name="request_attachments"]');
+                        if (attachmentInput) {
+                            attachmentInput.addEventListener("change", renderReviewSummary);
+                        }
 
                         form.addEventListener("submit", function (ev) {
-                            var cards = container.querySelectorAll(".js-combo-card");
-                            var payload = [];
-                            cards.forEach(function (card) {
-                                var lineType = (card.querySelector(".js-combo-line-type").value || "service").trim();
-                                var lineNote = (card.querySelector(".js-combo-line-note").value || "").trim();
-                                var selectedServices = Array.from(card.querySelectorAll(".js-service-check:checked") || []).map(function (o) { return o.value; });
-                                var selectedProfiles = Array.from(card.querySelectorAll(".js-profile-check:checked") || []).map(function (o) { return o.value; });
-                                if (lineType === "service" && selectedServices.length === 0) {
-                                    return;
-                                }
-                                if (lineType === "profile" && selectedProfiles.length === 0) {
-                                    return;
-                                }
-                                var specimenRows = card.querySelectorAll(".js-specimen-row");
-                                specimenRows.forEach(function (row) {
-                                    var specimenRef = (row.querySelector(".js-specimen-ref").value || "").trim() || "SP1";
-                                    var specimenBarcode = (row.querySelector(".js-specimen-barcode").value || "").trim();
-                                    var specimenSampleType = (row.querySelector(".js-specimen-sample-type").value || "").trim();
-                                    payload.push({
-                                        specimen_ref: specimenRef,
-                                        specimen_barcode: specimenBarcode,
-                                        specimen_sample_type: specimenSampleType,
-                                        line_type: lineType,
-                                        service_ids: selectedServices,
-                                        profile_ids: selectedProfiles,
-                                        line_note: lineNote
-                                    });
-                                });
-                            });
+                            var payload = buildSpecimenPayload();
                             if (!payload.length) {
                                 ev.preventDefault();
                                 window.alert("Please add at least one specimen with selected tests.");
@@ -1548,17 +1762,82 @@
                 </section>
             </div>
 
+            <section t-if="portal_request_guidance" t-att-class="'lab-guidance-card lab-guidance-card--%s mb-3' % portal_request_guidance.get('variant', 'info')">
+                <div>
+                    <span class="lab-portal-eyebrow">Next Step</span>
+                    <h5><t t-esc="portal_request_guidance.get('title')"/></h5>
+                    <p><t t-esc="portal_request_guidance.get('message')"/></p>
+                </div>
+                <div class="lab-guidance-card__actions">
+                    <a
+                        t-if="portal_request_guidance.get('action_label') and portal_request_guidance.get('action_url')"
+                        t-att-href="portal_request_guidance.get('action_url')"
+                        class="btn btn-primary"
+                    ><t t-esc="portal_request_guidance.get('action_label')"/></a>
+                    <a
+                        t-if="portal_request_guidance.get('secondary_label') and portal_request_guidance.get('secondary_url')"
+                        t-att-href="portal_request_guidance.get('secondary_url')"
+                        class="btn btn-outline-primary"
+                    ><t t-esc="portal_request_guidance.get('secondary_label')"/></a>
+                </div>
+            </section>
+
+            <t t-set="request_step_order" t-value="['draft', 'submitted', 'triage', 'quoted', 'approved', 'in_progress', 'completed']"/>
+            <t t-set="request_step_labels" t-value="dict(record._fields['state'].selection)"/>
+            <t t-set="request_state_index" t-value="request_step_order.index(record.state) if record.state in request_step_order else -1"/>
+            <section class="lab-info-card mb-3">
+                <div class="lab-dashboard-panel__header">
+                    <h5 class="mb-0">Request Progress</h5>
+                    <span class="lab-badge"><t t-esc="request_step_labels.get(record.state, record.state)"/></span>
+                </div>
+                <div class="lab-status-path">
+                    <div
+                        t-foreach="request_step_order"
+                        t-as="step"
+                        t-att-class="'lab-status-node %s' % ('is-done' if step_index &lt; request_state_index else ('is-current' if step == record.state else ''))"
+                    >
+                        <span><t t-esc="step_index + 1"/></span>
+                        <strong><t t-esc="request_step_labels.get(step, step)"/></strong>
+                    </div>
+                </div>
+                <div t-if="record.state in ('rejected', 'cancelled')" class="alert alert-warning mt-3 mb-0">
+                    This request is <t t-esc="request_step_labels.get(record.state, record.state)"/>.
+                    <t t-if="record.rejection_reason or record.cancel_reason">
+                        Reason: <t t-esc="record.rejection_reason or record.cancel_reason"/>
+                    </t>
+                </div>
+            </section>
+
+            <t t-if="record.timeline_ids">
+                <section class="lab-info-card mb-3">
+                    <div class="lab-dashboard-panel__header">
+                        <h5 class="mb-0">Request Timeline</h5>
+                        <span class="text-muted">Latest events</span>
+                    </div>
+                    <div class="lab-portal-timeline">
+                        <div t-foreach="record.timeline_ids[:8]" t-as="timeline_event" class="lab-portal-timeline__item">
+                            <span class="lab-portal-timeline__dot"></span>
+                            <div>
+                                <strong><t t-esc="dict(timeline_event._fields['event_type'].selection).get(timeline_event.event_type, timeline_event.event_type)"/></strong>
+                                <p class="mb-1"><t t-esc="timeline_event.note"/></p>
+                                <small class="text-muted"><t t-esc="timeline_event.event_time"/> - <t t-esc="timeline_event.user_id.name"/></small>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </t>
+
             <h5>Requested Tests</h5>
             <div class="lab-table-card">
-            <table class="table table-striped mb-0">
+            <table class="table table-striped mb-0 lab-responsive-table">
                 <thead>
                     <tr>
                         <th>Specimen Ref</th>
                         <th>Specimen Type</th>
                         <th>Container Code</th>
                         <th>Type</th>
-                        <th>Service / Profile</th>
-                        <th>Quantity</th>
+                        <th>Service / Panel</th>
+                        <th>Included Tests</th>
                         <th>Unit Price</th>
                         <th>Discount %</th>
                         <th>Subtotal</th>
@@ -1566,41 +1845,50 @@
                 </thead>
                 <tbody>
                     <tr t-foreach="record.line_ids" t-as="line">
-                        <td><t t-esc="line.specimen_ref or '-'"/></td>
-                        <td><t t-esc="dict(request.env['lab.master.data.mixin'].sudo()._selection_sample_type()).get(line.specimen_sample_type, line.specimen_sample_type or '-')"/></td>
-                        <td><t t-esc="line.specimen_barcode or '-'"/></td>
-                        <td><t t-esc="dict(line._fields['line_type'].selection).get(line.line_type)"/></td>
-                        <td>
+                        <td data-label="Specimen Ref"><t t-esc="line.specimen_ref or '-'"/></td>
+                        <td data-label="Specimen Type"><t t-esc="dict(request.env['lab.master.data.mixin'].sudo()._selection_sample_type()).get(line.specimen_sample_type, line.specimen_sample_type or '-')"/></td>
+                        <td data-label="Container Code"><t t-esc="line.specimen_barcode or '-'"/></td>
+                        <td data-label="Type"><t t-esc="dict(line._fields['line_type'].selection).get(line.line_type)"/></td>
+                        <td data-label="Service / Panel">
                             <t t-if="line.line_type == 'service'"><t t-esc="line.service_id.name"/></t>
                             <t t-if="line.line_type == 'profile'"><t t-esc="line.profile_id.name"/></t>
                         </td>
-                        <td><t t-esc="line.quantity"/></td>
-                        <td><t t-esc="line.unit_price"/></td>
-                        <td><t t-esc="line.discount_percent"/></td>
-                        <td><t t-esc="line.subtotal"/></td>
+                        <td data-label="Included Tests"><t t-esc="line.service_count"/></td>
+                        <td data-label="Unit Price"><t t-esc="line.unit_price"/></td>
+                        <td data-label="Discount %"><t t-esc="line.discount_percent"/></td>
+                        <td data-label="Subtotal"><t t-esc="line.subtotal"/></td>
                     </tr>
                 </tbody>
             </table>
             </div>
 
             <t t-if="record.sample_ids">
-                <h5 class="mt-4">Generated Samples</h5>
+                <h5 id="generated_samples" class="mt-4">Generated Samples</h5>
                 <div class="lab-table-card">
-                <table class="table table-striped mb-0">
+                <table class="table table-striped mb-0 lab-responsive-table">
                     <thead>
                         <tr>
                             <th>Sample</th>
                             <th>Status</th>
                             <th>Collection Date</th>
                             <th>Report Date</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr t-foreach="record.sample_ids" t-as="s">
-                            <td><a t-att-href="'/my/lab/samples/%s' % s.id"><t t-esc="s.name"/></a></td>
-                            <td><t t-esc="dict(s._fields['state'].selection).get(s.state)"/></td>
-                            <td><t t-esc="s.collection_date or '-'"/></td>
-                            <td><t t-esc="s.report_date or '-'"/></td>
+                            <td data-label="Sample"><a t-att-href="'/my/lab/samples/%s' % s.id"><t t-esc="s.name"/></a></td>
+                            <td data-label="Status"><span class="lab-badge"><t t-esc="dict(s._fields['state'].selection).get(s.state)"/></span></td>
+                            <td data-label="Collection Date"><t t-esc="s.collection_date or '-'"/></td>
+                            <td data-label="Report Date"><t t-esc="s.report_date or '-'"/></td>
+                            <td data-label="Action">
+                                <a t-att-href="'/my/lab/samples/%s' % s.id" class="btn btn-sm btn-outline-primary">Details</a>
+                                <a
+                                    t-if="s.state in ('verified', 'reported') and s.report_publication_state == 'active'"
+                                    t-att-href="'/my/lab/samples/%s/report/h5' % s.id"
+                                    class="btn btn-sm btn-primary ms-1"
+                                >Report</a>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -1636,7 +1924,7 @@
             <t t-if="request_attachments">
                 <h5 class="mt-4">Attachments</h5>
                 <div class="lab-table-card">
-                <table class="table table-striped mb-0">
+                <table class="table table-striped mb-0 lab-responsive-table">
                     <thead>
                         <tr>
                             <th>File Name</th>
@@ -1647,10 +1935,10 @@
                     </thead>
                     <tbody>
                         <tr t-foreach="request_attachments" t-as="att">
-                            <td><t t-esc="att.name"/></td>
-                            <td><t t-esc="att.mimetype or '-'"/></td>
-                            <td><t t-esc="att.create_date or '-'"/></td>
-                            <td>
+                            <td data-label="File Name"><t t-esc="att.name"/></td>
+                            <td data-label="Type"><t t-esc="att.mimetype or '-'"/></td>
+                            <td data-label="Uploaded At"><t t-esc="att.create_date or '-'"/></td>
+                            <td data-label="Action">
                                 <a
                                     class="btn btn-sm btn-outline-primary"
                                     t-att-href="'/my/lab/requests/%s/attachments/%s/download' % (record.id, att.id)"

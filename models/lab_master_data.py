@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+﻿from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -7,18 +7,27 @@ class LabMasterDataMixin(models.AbstractModel):
     _description = "Laboratory Master Data Mixin"
 
     @api.model
+    def _master_company_domain(self, model):
+        if "company_id" in model._fields:
+            return [("company_id", "=", self.env.company.id)]
+        return []
+
+    @api.model
     def _selection_from_master(self, model_name, fallback):
-        records = self.env[model_name].sudo().search([("active", "=", True)], order="sequence asc, id asc")
+        model = self.env[model_name].sudo().with_company(self.env.company)
+        records = model.search([("active", "=", True)] + self._master_company_domain(model), order="sequence asc, id asc")
         if records:
             return [(rec.code, rec.name) for rec in records]
         return fallback
 
     @api.model
     def _default_from_master(self, model_name, fallback_code):
-        default_rec = self.env[model_name].sudo().search([("active", "=", True), ("is_default", "=", True)], limit=1)
+        model = self.env[model_name].sudo().with_company(self.env.company)
+        company_domain = self._master_company_domain(model)
+        default_rec = model.search([("active", "=", True), ("is_default", "=", True)] + company_domain, limit=1)
         if default_rec:
             return default_rec.code
-        first_rec = self.env[model_name].sudo().search([("active", "=", True)], order="sequence asc, id asc", limit=1)
+        first_rec = model.search([("active", "=", True)] + company_domain, order="sequence asc, id asc", limit=1)
         return first_rec.code if first_rec else fallback_code
 
     @api.model
@@ -60,10 +69,12 @@ class LabMasterDataMixin(models.AbstractModel):
         records = (
             self.env["lab.request.type"]
             .sudo()
+            .with_company(self.env.company)
             .search(
                 [
                     ("active", "=", True),
                     ("code", "in", ["individual", "institution"]),
+                    ("company_id", "=", self.env.company.id),
                 ],
                 order="sequence asc, id asc",
             )
@@ -99,30 +110,56 @@ class LabMasterDataMixin(models.AbstractModel):
 
     @api.model
     def _default_risk_type_id(self):
+        model = self.env["lab.risk.type"].sudo().with_company(self.env.company)
+        company_domain = self._master_company_domain(model)
         return (
-            self.env["lab.risk.type"].sudo().search([("active", "=", True), ("is_default", "=", True)], limit=1).id
-            or self.env["lab.risk.type"].sudo().search([("active", "=", True)], order="sequence asc, id asc", limit=1).id
+            model.search([("active", "=", True), ("is_default", "=", True)] + company_domain, limit=1).id
+            or model.search([("active", "=", True)] + company_domain, order="sequence asc, id asc", limit=1).id
         )
 
     @api.model
     def _default_waste_type_id(self):
+        model = self.env["lab.waste.type"].sudo().with_company(self.env.company)
+        company_domain = self._master_company_domain(model)
         return (
-            self.env["lab.waste.type"].sudo().search([("active", "=", True), ("is_default", "=", True)], limit=1).id
-            or self.env["lab.waste.type"].sudo().search([("active", "=", True)], order="sequence asc, id asc", limit=1).id
+            model.search([("active", "=", True), ("is_default", "=", True)] + company_domain, limit=1).id
+            or model.search([("active", "=", True)] + company_domain, order="sequence asc, id asc", limit=1).id
         )
 
     @api.model
     def _default_waste_treatment_method_id(self):
+        model = self.env["lab.waste.treatment.method"].sudo().with_company(self.env.company)
+        company_domain = self._master_company_domain(model)
         return (
-            self.env["lab.waste.treatment.method"].sudo().search([("active", "=", True), ("is_default", "=", True)], limit=1).id
-            or self.env["lab.waste.treatment.method"].sudo().search([("active", "=", True)], order="sequence asc, id asc", limit=1).id
+            model.search([("active", "=", True), ("is_default", "=", True)] + company_domain, limit=1).id
+            or model.search([("active", "=", True)] + company_domain, order="sequence asc, id asc", limit=1).id
         )
 
     @api.model
     def _default_calibration_type_id(self):
+        model = self.env["lab.calibration.type"].sudo().with_company(self.env.company)
+        company_domain = self._master_company_domain(model)
         return (
-            self.env["lab.calibration.type"].sudo().search([("active", "=", True), ("is_default", "=", True)], limit=1).id
-            or self.env["lab.calibration.type"].sudo().search([("active", "=", True)], order="sequence asc, id asc", limit=1).id
+            model.search([("active", "=", True), ("is_default", "=", True)] + company_domain, limit=1).id
+            or model.search([("active", "=", True)] + company_domain, order="sequence asc, id asc", limit=1).id
+        )
+
+    @api.model
+    def _default_sanitation_area_type_id(self):
+        model = self.env["lab.sanitation.area.type"].sudo().with_company(self.env.company)
+        company_domain = self._master_company_domain(model)
+        return (
+            model.search([("active", "=", True), ("is_default", "=", True)] + company_domain, limit=1).id
+            or model.search([("active", "=", True)] + company_domain, order="sequence asc, id asc", limit=1).id
+        )
+
+    @api.model
+    def _default_sanitation_type_id(self):
+        model = self.env["lab.sanitation.type"].sudo().with_company(self.env.company)
+        company_domain = self._master_company_domain(model)
+        return (
+            model.search([("active", "=", True), ("is_default", "=", True)] + company_domain, limit=1).id
+            or model.search([("active", "=", True)] + company_domain, order="sequence asc, id asc", limit=1).id
         )
 
     @api.model
@@ -189,6 +226,22 @@ class LabMasterDataMixin(models.AbstractModel):
                 "verification": "Verification",
                 "other": "Other",
             },
+            "lab.sanitation.area.type": {
+                "room": "Room",
+                "workstation": "Workstation",
+                "instrument": "Instrument",
+                "storage": "Storage Area",
+                "waste": "Waste Area",
+                "other": "Other",
+            },
+            "lab.sanitation.type": {
+                "cleaning": "Cleaning",
+                "disinfection": "Disinfection",
+                "terminal": "Terminal Cleaning",
+                "biosafety": "Biosafety Cleaning",
+                "spill": "Spill Response",
+                "environmental": "Environmental Monitoring",
+            },
         }
         for model_name, codes in translations.items():
             model = self.env[model_name].sudo()
@@ -212,7 +265,7 @@ class LabDepartmentType(models.Model):
     active = fields.Boolean(default=True)
 
     _sql_constraints = [
-        ("lab_department_type_code_uniq", "unique(code)", "Department code must be unique."),
+        ("lab_department_type_code_uniq", "unique(code, company_id)", "Department code must be unique per company."),
     ]
 
 
@@ -228,7 +281,7 @@ class LabSampleType(models.Model):
     active = fields.Boolean(default=True)
 
     _sql_constraints = [
-        ("lab_sample_type_code_uniq", "unique(code)", "Sample type code must be unique."),
+        ("lab_sample_type_code_uniq", "unique(code, company_id)", "Sample type code must be unique per company."),
     ]
 
 
@@ -244,7 +297,7 @@ class LabPriorityType(models.Model):
     active = fields.Boolean(default=True)
 
     _sql_constraints = [
-        ("lab_priority_type_code_uniq", "unique(code)", "Priority code must be unique."),
+        ("lab_priority_type_code_uniq", "unique(code, company_id)", "Priority code must be unique per company."),
     ]
 
 
@@ -297,7 +350,7 @@ class LabRequestType(models.Model):
     allowed_profile_count = fields.Integer(compute="_compute_allowed_counts", string="Allowed Profile Count")
 
     _sql_constraints = [
-        ("lab_request_type_code_uniq", "unique(code)", "Request type code must be unique."),
+        ("lab_request_type_code_uniq", "unique(code, company_id)", "Request type code must be unique per company."),
     ]
 
     def _is_system_write_context(self):
@@ -410,7 +463,7 @@ class LabRiskType(models.Model):
     active = fields.Boolean(default=True)
 
     _sql_constraints = [
-        ("lab_risk_type_code_uniq", "unique(code)", "Risk type code must be unique."),
+        ("lab_risk_type_code_uniq", "unique(code, company_id)", "Risk type code must be unique per company."),
     ]
 
 
@@ -426,7 +479,7 @@ class LabWasteType(models.Model):
     active = fields.Boolean(default=True)
 
     _sql_constraints = [
-        ("lab_waste_type_code_uniq", "unique(code)", "Waste type code must be unique."),
+        ("lab_waste_type_code_uniq", "unique(code, company_id)", "Waste type code must be unique per company."),
     ]
 
 
@@ -442,7 +495,7 @@ class LabWasteTreatmentMethod(models.Model):
     active = fields.Boolean(default=True)
 
     _sql_constraints = [
-        ("lab_waste_treatment_method_code_uniq", "unique(code)", "Waste treatment method code must be unique."),
+        ("lab_waste_treatment_method_code_uniq", "unique(code, company_id)", "Waste treatment method code must be unique per company."),
     ]
 
 
@@ -458,5 +511,54 @@ class LabCalibrationType(models.Model):
     active = fields.Boolean(default=True)
 
     _sql_constraints = [
-        ("lab_calibration_type_code_uniq", "unique(code)", "Calibration type code must be unique."),
+        ("lab_calibration_type_code_uniq", "unique(code, company_id)", "Calibration type code must be unique per company."),
     ]
+
+
+class LabSanitationAreaType(models.Model):
+    _name = "lab.sanitation.area.type"
+    _description = "Laboratory Sanitation Area Type"
+    _order = "sequence, id"
+
+    name = fields.Char(required=True, translate=True)
+    code = fields.Char(required=True)
+    scope = fields.Selection(
+        [
+            ("room", "Room"),
+            ("workstation", "Workstation"),
+            ("instrument", "Instrument"),
+            ("storage", "Storage Area"),
+            ("waste", "Waste Area"),
+            ("other", "Other"),
+        ],
+        required=True,
+        default="room",
+    )
+    sequence = fields.Integer(default=10)
+    is_default = fields.Boolean(default=False)
+    active = fields.Boolean(default=True)
+
+    _sql_constraints = [
+        ("lab_sanitation_area_type_code_uniq", "unique(code, company_id)", "Sanitation area type code must be unique per company."),
+    ]
+
+
+class LabSanitationType(models.Model):
+    _name = "lab.sanitation.type"
+    _description = "Laboratory Sanitation Type"
+    _order = "sequence, id"
+
+    name = fields.Char(required=True, translate=True)
+    code = fields.Char(required=True)
+    sequence = fields.Integer(default=10)
+    is_default = fields.Boolean(default=False)
+    active = fields.Boolean(default=True)
+    default_contact_time_minutes = fields.Integer(default=10)
+    default_requires_followup = fields.Boolean(default=False)
+    default_create_risk_if_failed = fields.Boolean(default=True)
+    default_create_nonconformance_if_failed = fields.Boolean(default=False)
+
+    _sql_constraints = [
+        ("lab_sanitation_type_code_uniq", "unique(code, company_id)", "Sanitation type code must be unique per company."),
+    ]
+

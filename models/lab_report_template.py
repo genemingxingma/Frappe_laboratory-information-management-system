@@ -17,6 +17,13 @@ class LabReportTemplate(models.Model):
         string="Show AI Summary in PDF",
         default=True,
     )
+    ai_profile_id = fields.Many2one(
+        "lab.ai.interpretation.profile",
+        string="Default AI Interpretation Profile",
+        domain="[('company_id', '=', company_id), ('state', '=', 'approved'), ('active', '=', True)]",
+        help="Optional approved AI profile used before falling back to the prompt fields on this report template.",
+    )
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     active = fields.Boolean(default=True)
     note = fields.Text()
     ai_interpretation_enabled = fields.Boolean(

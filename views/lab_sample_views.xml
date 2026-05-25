@@ -11,6 +11,7 @@
                 <field name="patient_id"/>
                 <field name="client_id"/>
                 <field name="request_id"/>
+                <field name="company_id"/>
                 <field name="priority"/>
                 <field name="collection_date"/>
                 <field name="received_date"/>
@@ -97,6 +98,7 @@
                         <group>
                             <field name="name" readonly="1"/>
                             <field name="accession_barcode"/>
+                            <field name="company_id"/>
                             <field name="parent_sample_id" readonly="1"/>
                             <field name="patient_id"/>
                             <field name="client_id"/>
@@ -131,6 +133,7 @@
                         <page string="Analyses">
                             <field name="analysis_ids">
                                 <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
                                     <field name="service_id"/>
                                     <field name="department" readonly="1"/>
                                     <field name="sample_type" readonly="1"/>
@@ -203,6 +206,9 @@
                                 <group>
                                     <field name="ai_interpretation_state" readonly="1"/>
                                     <field name="ai_review_state" readonly="1"/>
+                                    <field name="ai_interpretation_profile_id" readonly="1"/>
+                                    <field name="ai_interpretation_profile_version" readonly="1"/>
+                                    <field name="ai_interpretation_prompt_fingerprint" readonly="1"/>
                                     <field name="ai_interpretation_model" readonly="1"/>
                                     <field name="ai_interpretation_lang" readonly="1"/>
                                     <field name="ai_interpretation_updated_at" readonly="1"/>
@@ -217,12 +223,15 @@
                             </group>
                             <group>
                                 <field name="ai_interpretation_text" readonly="1" widget="text"/>
+                                <field name="ai_interpretation_structured_json" readonly="1" widget="text" invisible="not ai_interpretation_structured_json"/>
                             </group>
                         </page>
                         <page string="AI History">
                             <field name="ai_interpretation_history_ids" readonly="1">
                                 <list>
                                     <field name="generated_at"/>
+                                    <field name="ai_profile_id"/>
+                                    <field name="ai_profile_version"/>
                                     <field name="state"/>
                                     <field name="trigger_source"/>
                                     <field name="model_name"/>
@@ -276,6 +285,6 @@
 
     <menuitem id="menu_lab_sample" name="Samples / Accessions" parent="menu_lab_ops_accession" action="action_lab_sample" sequence="10"/>
     <menuitem id="menu_lab_sample_to_verify" name="Results to Verify" parent="menu_lab_quality_verification" action="action_lab_sample_to_verify" sequence="10"/>
-    <menuitem id="menu_lab_sample_ai_pending_review" name="AI Pending Review" parent="menu_lab_quality_validation" action="action_lab_sample_ai_pending_review" sequence="15" groups="laboratory_management.group_lab_reviewer,laboratory_management.group_lab_manager"/>
+    <menuitem id="menu_lab_sample_ai_pending_review" name="AI Pending Review" parent="menu_lab_quality_validation" action="action_lab_sample_ai_pending_review" sequence="15" groups="base.group_no_one"/>
 
 </odoo>

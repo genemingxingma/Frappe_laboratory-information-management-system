@@ -1,4 +1,4 @@
-from odoo import models
+from odoo import fields, models
 
 
 class LabActivityHelperMixin(models.AbstractModel):
@@ -50,6 +50,7 @@ class LabActivityHelperMixin(models.AbstractModel):
                     "user_id": user_id,
                     "summary": summary,
                     "note": entry.get("note") or "",
+                    "date_deadline": entry.get("date_deadline") or fields.Date.context_today(self),
                 }
             )
         if not vals_list:

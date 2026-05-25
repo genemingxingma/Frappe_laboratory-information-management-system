@@ -377,18 +377,19 @@ class LabChangeControl(models.Model):
                 "change": rec.display_name,
                 "date": rec.effective_at or fields.Datetime.now(),
             }
-            for target in (
-                rec.service_ids
-                | rec.profile_ids
-                | rec.report_template_ids
-                | rec.sop_ids
-                | rec.interface_endpoint_ids
-                | rec.instrument_ids
-                | rec.reagent_lot_ids
-                | rec.method_validation_ids
+            for recordset in (
+                rec.service_ids,
+                rec.profile_ids,
+                rec.report_template_ids,
+                rec.sop_ids,
+                rec.interface_endpoint_ids,
+                rec.instrument_ids,
+                rec.reagent_lot_ids,
+                rec.method_validation_ids,
             ):
-                if hasattr(target, "message_post"):
-                    target.message_post(body=body)
+                for target in recordset:
+                    if hasattr(target, "message_post"):
+                        target.message_post(body=body)
 
     def action_submit_impact(self):
         for rec in self:

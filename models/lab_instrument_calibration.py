@@ -318,7 +318,15 @@ class LabInstrumentRunCalibrationGuard(models.Model):
 
 class MaintenanceEquipmentLabInstrument(models.Model):
     _inherit = "maintenance.equipment"
+    _rec_names_search = ["name", "model", "serial_no", "partner_ref", "lab_internal_number"]
 
+    lab_internal_number = fields.Char(
+        string="Internal Number",
+        copy=False,
+        index=True,
+        tracking=True,
+        help="Company-defined internal equipment number used for fast lookup and cross-referencing.",
+    )
     lab_instrument_ids = fields.One2many("lab.instrument", "equipment_id", string="Laboratory Instruments")
     lab_instrument_count = fields.Integer(compute="_compute_lab_instrument_count")
 

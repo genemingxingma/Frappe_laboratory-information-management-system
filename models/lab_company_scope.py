@@ -191,3 +191,39 @@ class LabResultUnitCompany(models.Model):
     _inherit = "lab.result.unit"
 
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
+
+
+class LabRiskTypeCompany(models.Model):
+    _inherit = "lab.risk.type"
+
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
+
+
+class LabWasteTypeCompany(models.Model):
+    _inherit = "lab.waste.type"
+
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
+
+
+class LabWasteTreatmentMethodCompany(models.Model):
+    _inherit = "lab.waste.treatment.method"
+
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
+
+
+class LabCalibrationTypeCompany(models.Model):
+    _inherit = "lab.calibration.type"
+
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
+
+
+class LabSanitationAreaTypeCompany(models.Model):
+    _inherit = "lab.sanitation.area.type"
+
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
+
+
+class LabSanitationTypeCompany(models.Model):
+    _inherit = "lab.sanitation.type"
+
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)

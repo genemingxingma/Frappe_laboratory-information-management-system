@@ -18,6 +18,9 @@ class LabSampleAIInterpretation(models.Model):
     _order = "id desc"
 
     sample_id = fields.Many2one("lab.sample", required=True, ondelete="cascade", index=True)
+    ai_profile_id = fields.Many2one("lab.ai.interpretation.profile", string="AI Profile", readonly=True)
+    ai_profile_version = fields.Integer(string="AI Profile Version", readonly=True)
+    prompt_fingerprint = fields.Char(readonly=True)
     state = fields.Selection(
         [
             ("done", "Done"),
@@ -97,6 +100,8 @@ class LabSampleAIReviewLog(models.Model):
 class LabSample(models.Model):
     _inherit = "lab.sample"
 
+    AI_TRIGGER_SOURCES = {"manual", "release", "queue", "portal", "cron"}
+
     ai_interpretation_state = fields.Selection(
         [
             ("none", "Not Generated"),
@@ -114,6 +119,14 @@ class LabSample(models.Model):
     ai_interpretation_model = fields.Char(readonly=True)
     ai_interpretation_lang = fields.Char(readonly=True)
     ai_interpretation_prompt = fields.Text(readonly=True)
+    ai_interpretation_profile_id = fields.Many2one(
+        "lab.ai.interpretation.profile",
+        string="AI Profile",
+        readonly=True,
+    )
+    ai_interpretation_profile_version = fields.Integer(string="AI Profile Version", readonly=True)
+    ai_interpretation_prompt_fingerprint = fields.Char(string="AI Prompt Fingerprint", readonly=True)
+    ai_interpretation_structured_json = fields.Text(string="AI Structured JSON", readonly=True)
     ai_interpretation_updated_at = fields.Datetime(readonly=True)
     ai_review_state = fields.Selection(
         [
@@ -146,6 +159,48 @@ class LabSample(models.Model):
         readonly=True,
     )
     ai_interpretation_history_count = fields.Integer(compute="_compute_ai_interpretation_history_count")
+
+    def _get_ai_profile(self):
+        self.ensure_one()
+        profile_obj = self.env["lab.ai.interpretation.profile"]
+        template = self.report_template_id
+        if template and template.ai_profile_id and template.ai_profile_id.state == "approved" and template.ai_profile_id.active:
+            return template.ai_profile_id
+
+        company_domain = [("company_id", "=", self.company_id.id or self.env.company.id), ("state", "=", "approved"), ("active", "=", True)]
+        service_ids = set(self.analysis_ids.mapped("service_id").ids)
+        panel_ids = set(self.request_id.line_ids.mapped("profile_id").ids) if self.request_id else set()
+        candidates = profile_obj.search(company_domain, order="sequence, code, version desc, id")
+
+        def _score(profile):
+            score = 0
+            if template and template in profile.report_template_ids:
+                score += 100
+            if panel_ids and panel_ids.intersection(set(profile.panel_ids.ids)):
+                score += 80
+            if service_ids and service_ids.intersection(set(profile.service_ids.ids)):
+                score += 60
+            if not profile.report_template_ids and not profile.panel_ids and not profile.service_ids:
+                score += 10
+            return score
+
+        ranked = [(profile, _score(profile)) for profile in candidates]
+        ranked = [item for item in ranked if item[1] > 0]
+        if not ranked:
+            return profile_obj
+        ranked.sort(key=lambda item: (item[1], item[0].version or 0, -item[0].sequence), reverse=True)
+        return ranked[0][0]
+
+    def _sanitize_ai_context_for_profile(self, context_map, ai_profile):
+        if not ai_profile or not ai_profile.redact_patient_identifiers:
+            return context_map
+        sanitized = _SafeDict(context_map)
+        sanitized["patient_name"] = _("Redacted")
+        snapshot = sanitized.get("report_snapshot") or ""
+        if snapshot:
+            snapshot = snapshot.replace("Patient: %s" % (context_map.get("patient_name") or ""), "Patient: Redacted")
+            sanitized["report_snapshot"] = snapshot
+        return sanitized
 
     def _selection_label(self, field_name, value):
         """Return selection label safely for static/callable/method-name selections."""
@@ -253,18 +308,35 @@ class LabSample(models.Model):
 
         for line in self.analysis_ids:
             flag = _line_label(line, "result_flag", line.result_flag) if line.result_flag else "N/A"
+            interpretation = line.report_interpretation_display or flag
             state = _line_label(line, "state", line.state) if line.state else "N/A"
-            item = "- {service}: result={result} {unit}; range={rmin}-{rmax}; flag={flag}; status={state}".format(
+            components = line.result_component_ids.filtered(lambda x: x.include_in_report and x.display_value)
+            if components:
+                result_text = "; ".join(
+                    "%s=%s%s"
+                    % (
+                        component.display_name_for_report(),
+                        component.display_value,
+                        (" " + component.unit) if component.unit else "",
+                    )
+                    for component in components
+                )
+            else:
+                result_text = "%s%s" % (
+                    line.result_value or "N/A",
+                    (" " + line.unit) if line.unit else "",
+                )
+            item = "- {service}: result={result}; range={rmin}-{rmax}; interpretation={interpretation}; flag={flag}; status={state}".format(
                 service=line.service_id.name,
-                result=line.result_value or "N/A",
-                unit=line.unit or "",
+                result=result_text,
                 rmin=line.ref_min if line.ref_min is not None else "N/A",
                 rmax=line.ref_max if line.ref_max is not None else "N/A",
+                interpretation=interpretation,
                 flag=flag,
                 state=state,
             )
             analysis_lines.append(item)
-            if line.result_flag in ("high", "low", "critical"):
+            if line.result_flag in ("high", "low", "critical") or line.binary_interpretation == "positive":
                 abnormal_lines.append(item)
 
         if not abnormal_lines:
@@ -336,9 +408,20 @@ class LabSample(models.Model):
     def _build_ai_prompt(self):
         self.ensure_one()
         template = self.report_template_id
-        context_map = self._build_prompt_context()
+        ai_profile = self._get_ai_profile()
+        context_map = self._sanitize_ai_context_for_profile(self._build_prompt_context(), ai_profile)
+        context_map.update(
+            {
+                "ai_profile_name": ai_profile.name if ai_profile else "",
+                "ai_profile_version": ai_profile.version if ai_profile else "",
+                "ai_output_mode": ai_profile.output_mode if ai_profile else "text",
+                "ai_response_schema": ai_profile.response_schema if ai_profile else "",
+            }
+        )
 
-        user_prompt_template = template.ai_user_prompt_template if template else False
+        user_prompt_template = ai_profile.user_prompt_template if ai_profile else False
+        if not user_prompt_template:
+            user_prompt_template = template.ai_user_prompt_template if template else False
         if not user_prompt_template:
             user_prompt_template = (
                 "Sample: {sample_name}\n"
@@ -354,8 +437,41 @@ class LabSample(models.Model):
             )
 
         prompt = user_prompt_template.format_map(context_map)
+        if ai_profile and ai_profile.output_mode == "json_schema":
+            prompt = "%s\n\n%s\n%s" % (
+                prompt,
+                _("Return only valid JSON matching this schema:"),
+                ai_profile.response_schema or "{}",
+            )
         output_language = context_map.get("output_language")
         return prompt, output_language
+
+    def _get_ai_system_prompt_temperature(self):
+        self.ensure_one()
+        template = self.report_template_id
+        ai_profile = self._get_ai_profile()
+        system_prompt = ai_profile.system_prompt if ai_profile else False
+        if not system_prompt:
+            system_prompt = (template.ai_system_prompt or "").strip() if template else ""
+        if not system_prompt:
+            system_prompt = "You are a laboratory report interpretation assistant."
+        temperature = ai_profile.temperature if ai_profile else (template.ai_temperature if template else 0.2)
+        return ai_profile, system_prompt, temperature
+
+    def _extract_structured_ai_payload(self, content):
+        self.ensure_one()
+        if not content:
+            return False
+        text = content.strip()
+        if text.startswith("```"):
+            text = text.strip("`").strip()
+            if text.lower().startswith("json"):
+                text = text[4:].strip()
+        try:
+            parsed = json.loads(text)
+        except Exception:
+            return False
+        return json.dumps(parsed, ensure_ascii=False, indent=2)
 
     def _create_ai_history(
         self,
@@ -372,11 +488,16 @@ class LabSample(models.Model):
         user_prompt=None,
         response_text=None,
         error_text=None,
+        ai_profile=None,
     ):
         self.ensure_one()
+        trigger_source = self._normalize_ai_trigger_source(trigger_source)
         self.env["lab.sample.ai.interpretation"].sudo().create(
             {
                 "sample_id": self.id,
+                "ai_profile_id": ai_profile.id if ai_profile else False,
+                "ai_profile_version": ai_profile.version if ai_profile else 0,
+                "prompt_fingerprint": ai_profile.prompt_fingerprint if ai_profile else False,
                 "state": state,
                 "trigger_source": trigger_source or "manual",
                 "model_name": model_name,
@@ -392,6 +513,10 @@ class LabSample(models.Model):
                 "generated_at": fields.Datetime.now(),
             }
         )
+
+    def _normalize_ai_trigger_source(self, trigger_source):
+        trigger_source = (trigger_source or "manual").strip()
+        return trigger_source if trigger_source in self.AI_TRIGGER_SOURCES else "manual"
 
     def _get_ai_provider_and_model(self):
         self.ensure_one()
@@ -493,18 +618,13 @@ class LabSample(models.Model):
         if template and not template.ai_interpretation_enabled:
             return False
 
-        trigger_source = self.env.context.get("ai_trigger_source") or "manual"
+        trigger_source = self._normalize_ai_trigger_source(self.env.context.get("ai_trigger_source"))
         if trigger_source == "portal" and self.ai_review_state == "approved":
             raise UserError(_("AI interpretation is locked after approval and cannot be refreshed from portal."))
         started = time.monotonic()
 
+        ai_profile, system_prompt, temperature = self._get_ai_system_prompt_temperature()
         prompt, output_lang = self._build_ai_prompt()
-        system_prompt = (
-            (template.ai_system_prompt or "").strip() if template else "You are a laboratory report interpretation assistant."
-        )
-        if not system_prompt:
-            system_prompt = "You are a laboratory report interpretation assistant."
-        temperature = template.ai_temperature if template else 0.2
 
         self.write(
             {
@@ -518,6 +638,11 @@ class LabSample(models.Model):
             system_prompt=system_prompt,
             temperature=temperature,
         )
+        structured_json = (
+            self._extract_structured_ai_payload(content)
+            if ai_profile and ai_profile.output_mode == "json_schema"
+            else False
+        )
         prompt_tokens = usage.get("prompt_tokens") or 0
         completion_tokens = usage.get("completion_tokens") or 0
         total_tokens = usage.get("total_tokens") or 0
@@ -529,6 +654,10 @@ class LabSample(models.Model):
                 "ai_interpretation_state": "done",
                 "ai_interpretation_text": content,
                 "ai_interpretation_error": False,
+                "ai_interpretation_profile_id": ai_profile.id if ai_profile else False,
+                "ai_interpretation_profile_version": ai_profile.version if ai_profile else 0,
+                "ai_interpretation_prompt_fingerprint": ai_profile.prompt_fingerprint if ai_profile else False,
+                "ai_interpretation_structured_json": structured_json,
                 "ai_interpretation_model": model_name,
                 "ai_interpretation_lang": output_lang,
                 "ai_interpretation_prompt": prompt,
@@ -553,6 +682,7 @@ class LabSample(models.Model):
             system_prompt=system_prompt,
             user_prompt=prompt,
             response_text=content,
+            ai_profile=ai_profile,
         )
         self.message_post(body=_("AI interpretation generated (model: %s)") % model_name)
         return True
@@ -560,7 +690,7 @@ class LabSample(models.Model):
     def action_generate_ai_interpretation(self):
         force = bool(self.env.context.get("force_ai_regenerate"))
         silent = bool(self.env.context.get("ai_silent"))
-        trigger_source = self.env.context.get("ai_trigger_source") or "manual"
+        trigger_source = self._normalize_ai_trigger_source(self.env.context.get("ai_trigger_source"))
         for rec in self:
             if rec.ai_interpretation_state == "done" and rec.ai_interpretation_text and not force:
                 continue
@@ -572,14 +702,10 @@ class LabSample(models.Model):
                 prompt = False
                 output_lang = False
                 system_prompt = False
+                ai_profile = rec._get_ai_profile()
                 try:
                     prompt, output_lang = rec._build_ai_prompt()
-                    template = rec.report_template_id
-                    system_prompt = (
-                        (template.ai_system_prompt or "").strip()
-                        if template
-                        else "You are a laboratory report interpretation assistant."
-                    )
+                    ai_profile, system_prompt, _temperature = rec._get_ai_system_prompt_temperature()
                 except Exception:
                     pass
 
@@ -587,6 +713,9 @@ class LabSample(models.Model):
                     {
                         "ai_interpretation_state": "error",
                         "ai_interpretation_error": str(exc),
+                        "ai_interpretation_profile_id": ai_profile.id if ai_profile else False,
+                        "ai_interpretation_profile_version": ai_profile.version if ai_profile else 0,
+                        "ai_interpretation_prompt_fingerprint": ai_profile.prompt_fingerprint if ai_profile else False,
                         "ai_interpretation_updated_at": fields.Datetime.now(),
                     }
                 )
@@ -599,6 +728,7 @@ class LabSample(models.Model):
                     system_prompt=system_prompt,
                     user_prompt=prompt,
                     error_text=str(exc),
+                    ai_profile=ai_profile,
                 )
                 if not silent:
                     raise
@@ -629,6 +759,10 @@ class LabSample(models.Model):
                 "ai_interpretation_model": False,
                 "ai_interpretation_lang": False,
                 "ai_interpretation_prompt": False,
+                "ai_interpretation_profile_id": False,
+                "ai_interpretation_profile_version": 0,
+                "ai_interpretation_prompt_fingerprint": False,
+                "ai_interpretation_structured_json": False,
                 "ai_interpretation_updated_at": False,
                 "ai_review_state": "none",
                 "ai_reviewed_by_id": False,
@@ -741,6 +875,9 @@ class LabSample(models.Model):
                     "id": line.id,
                     "state": line.state,
                     "trigger_source": line.trigger_source,
+                    "ai_profile": line.ai_profile_id.display_name if line.ai_profile_id else None,
+                    "ai_profile_version": line.ai_profile_version,
+                    "prompt_fingerprint": line.prompt_fingerprint,
                     "model_name": line.model_name,
                     "output_language": line.output_language,
                     "duration_ms": line.duration_ms,

@@ -310,6 +310,7 @@ class SaleOrderLabEcommerce(models.Model):
             "priority": default_priority,
             "clinical_note": _("Auto-created from Sale Order %(name)s") % {"name": self.name},
             "sale_order_id": self.id,
+            "company_id": self.company_id.id,
             "line_ids": line_vals,
         }
 

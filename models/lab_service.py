@@ -6,6 +6,7 @@ class LabService(models.Model):
     _name = "lab.service"
     _description = "Laboratory Analysis Service"
     _inherit = ["lab.master.data.mixin"]
+    _check_company_auto = True
     _order = "name"
 
     name = fields.Char(required=True, translate=True)
@@ -21,7 +22,8 @@ class LabService(models.Model):
         "lab.result.unit",
         string="Unit",
         ondelete="restrict",
-        domain="[('active','=',True)]",
+        check_company=True,
+        domain="[('active','=',True), ('company_id', '=', company_id)]",
     )
     unit = fields.Char(related="unit_id.name", store=True, readonly=True)
     ref_min = fields.Float(string="Reference Min")

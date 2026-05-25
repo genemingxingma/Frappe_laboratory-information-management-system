@@ -19,8 +19,24 @@ class LabInstrument(models.Model):
         default="chemistry",
         required=True,
     )
+    lab_location = fields.Char(string="Lab Location")
+    label_status = fields.Selection(
+        [
+            ("not_printed", "Not Printed"),
+            ("printed", "Printed"),
+            ("attached", "Attached"),
+            ("replaced", "Replaced"),
+        ],
+        default="not_printed",
+        string="Label Status",
+    )
+    qr_payload = fields.Char(string="QR Payload", compute="_compute_qr_payload")
     active = fields.Boolean(default=True)
     mapping_ids = fields.One2many("lab.instrument.test.map", "instrument_id", string="Test Mapping")
+
+    def _compute_qr_payload(self):
+        for rec in self:
+            rec.qr_payload = "LAB-INSTRUMENT:%s:%s" % (rec.code or rec.id or "", rec.name or "")
 
 
 class LabInstrumentTestMap(models.Model):

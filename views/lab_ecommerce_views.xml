@@ -93,11 +93,11 @@
     </record>
 
     <record id="action_lab_ecommerce_products" model="ir.actions.act_window">
-        <field name="name">Lab Ecommerce Products</field>
+        <field name="name">Service Products</field>
         <field name="res_model">product.template</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('is_lab_test_product', '=', True)]</field>
     </record>
 
-    <menuitem id="menu_lab_ecommerce_products" name="Lab Ecommerce Products" parent="menu_lab_config_commerce" action="action_lab_ecommerce_products" sequence="25" groups="laboratory_management.group_lab_manager"/>
+    <menuitem id="menu_lab_ecommerce_products" name="Service Products" parent="menu_lab_config_commerce" action="action_lab_ecommerce_products" sequence="25" groups="laboratory_management.group_lab_manager"/>
 </odoo>

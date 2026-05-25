@@ -277,4 +277,88 @@
         <field name="code">other</field>
         <field name="sequence">99</field>
     </record>
+
+    <record id="lab_sanitation_area_type_room" model="lab.sanitation.area.type">
+        <field name="name">Room</field>
+        <field name="code">room</field>
+        <field name="scope">room</field>
+        <field name="sequence">10</field>
+        <field name="is_default">1</field>
+    </record>
+    <record id="lab_sanitation_area_type_workstation" model="lab.sanitation.area.type">
+        <field name="name">Workstation</field>
+        <field name="code">workstation</field>
+        <field name="scope">workstation</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="lab_sanitation_area_type_instrument" model="lab.sanitation.area.type">
+        <field name="name">Instrument</field>
+        <field name="code">instrument</field>
+        <field name="scope">instrument</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="lab_sanitation_area_type_storage" model="lab.sanitation.area.type">
+        <field name="name">Storage Area</field>
+        <field name="code">storage</field>
+        <field name="scope">storage</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="lab_sanitation_area_type_waste" model="lab.sanitation.area.type">
+        <field name="name">Waste Area</field>
+        <field name="code">waste</field>
+        <field name="scope">waste</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="lab_sanitation_area_type_other" model="lab.sanitation.area.type">
+        <field name="name">Other</field>
+        <field name="code">other</field>
+        <field name="scope">other</field>
+        <field name="sequence">99</field>
+    </record>
+
+    <record id="lab_sanitation_type_cleaning" model="lab.sanitation.type">
+        <field name="name">Cleaning</field>
+        <field name="code">cleaning</field>
+        <field name="sequence">10</field>
+        <field name="is_default">1</field>
+        <field name="default_contact_time_minutes">10</field>
+    </record>
+    <record id="lab_sanitation_type_disinfection" model="lab.sanitation.type">
+        <field name="name">Disinfection</field>
+        <field name="code">disinfection</field>
+        <field name="sequence">20</field>
+        <field name="default_contact_time_minutes">15</field>
+        <field name="default_create_nonconformance_if_failed">1</field>
+    </record>
+    <record id="lab_sanitation_type_terminal" model="lab.sanitation.type">
+        <field name="name">Terminal Cleaning</field>
+        <field name="code">terminal</field>
+        <field name="sequence">30</field>
+        <field name="default_contact_time_minutes">20</field>
+        <field name="default_create_nonconformance_if_failed">1</field>
+    </record>
+    <record id="lab_sanitation_type_biosafety" model="lab.sanitation.type">
+        <field name="name">Biosafety Cleaning</field>
+        <field name="code">biosafety</field>
+        <field name="sequence">40</field>
+        <field name="default_contact_time_minutes">20</field>
+        <field name="default_requires_followup">1</field>
+        <field name="default_create_nonconformance_if_failed">1</field>
+    </record>
+    <record id="lab_sanitation_type_spill" model="lab.sanitation.type">
+        <field name="name">Spill Response</field>
+        <field name="code">spill</field>
+        <field name="sequence">50</field>
+        <field name="default_contact_time_minutes">30</field>
+        <field name="default_requires_followup">1</field>
+        <field name="default_create_nonconformance_if_failed">1</field>
+    </record>
+    <record id="lab_sanitation_type_environmental" model="lab.sanitation.type">
+        <field name="name">Environmental Monitoring</field>
+        <field name="code">environmental</field>
+        <field name="sequence">60</field>
+        <field name="default_contact_time_minutes">0</field>
+        <field name="default_requires_followup">1</field>
+        <field name="default_create_nonconformance_if_failed">1</field>
+    </record>
 </odoo>

@@ -8,6 +8,7 @@
         <field name="show_flag">True</field>
         <field name="show_notes">True</field>
         <field name="show_ai_summary_in_pdf">True</field>
+        <field name="ai_profile_id" ref="laboratory_management.lab_ai_profile_general_report"/>
         <field name="sequence">10</field>
         <field name="ai_interpretation_enabled">True</field>
         <field name="ai_auto_generate_on_release">True</field>
@@ -53,6 +54,7 @@ Keep concise and factual. Output language: {output_language}.]]></field>
         <field name="show_flag">False</field>
         <field name="show_notes">True</field>
         <field name="show_ai_summary_in_pdf">True</field>
+        <field name="ai_profile_id" ref="laboratory_management.lab_ai_profile_general_report"/>
         <field name="sequence">20</field>
         <field name="ai_interpretation_enabled">True</field>
         <field name="ai_auto_generate_on_release">True</field>
@@ -87,6 +89,7 @@ Output language: {output_language}.]]></field>
         <field name="show_flag">True</field>
         <field name="show_notes">False</field>
         <field name="show_ai_summary_in_pdf">True</field>
+        <field name="ai_profile_id" ref="laboratory_management.lab_ai_profile_general_report"/>
         <field name="sequence">30</field>
         <field name="ai_interpretation_enabled">True</field>
         <field name="ai_auto_generate_on_release">True</field>

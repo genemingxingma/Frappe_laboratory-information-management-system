@@ -7,6 +7,7 @@
             <list>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="company_id"/>
                 <field name="active"/>
             </list>
         </field>
@@ -26,6 +27,7 @@
                     </group>
                     <field name="line_ids">
                         <list editable="bottom">
+                            <field name="company_id" column_invisible="1"/>
                             <field name="service_id"/>
                         </list>
                     </field>

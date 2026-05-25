@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Final menu experience layer.
+
+        Keep detailed actions available, but group them by the way a laboratory
+        team actually works: front desk, samples/runs, review/release,
+        quality system, catalog setup, and integration.
+    -->
+
+    <!-- Main sections -->
+    <menuitem id="menu_laboratory_operations" name="Daily Work" parent="menu_laboratory_root" sequence="10"/>
+    <menuitem id="menu_laboratory_quality" name="Quality &amp; Compliance" parent="menu_laboratory_root" sequence="20"/>
+    <menuitem id="menu_laboratory_clients" name="Customers &amp; Portal" parent="menu_laboratory_root" sequence="30"/>
+    <menuitem id="menu_laboratory_config" name="Settings" parent="menu_laboratory_root" sequence="90"/>
+
+    <!-- Daily work -->
+    <menuitem id="menu_lab_ops_frontdesk" name="Front Desk &amp; Requests" parent="menu_laboratory_operations" sequence="10"/>
+    <menuitem id="menu_lab_ops_accession" name="Samples, Plates &amp; Runs" parent="menu_laboratory_operations" sequence="20"/>
+    <menuitem id="menu_lab_ops_workbench" name="Worklists &amp; Tasks" parent="menu_laboratory_operations" sequence="30"/>
+    <menuitem id="menu_lab_ops_custody" name="Custody &amp; Logistics" parent="menu_laboratory_operations" sequence="40"/>
+    <menuitem id="menu_lab_ops_connectivity" name="Imports &amp; Interfaces" parent="menu_laboratory_operations" sequence="50"/>
+    <menuitem id="menu_lab_ops_billing" name="Billing &amp; Orders" parent="menu_laboratory_operations" sequence="60"/>
+    <menuitem id="menu_lab_ops_specialty" name="Specialty &amp; Referral Testing" parent="menu_laboratory_operations" sequence="70"/>
+
+    <!-- Move scattered daily actions into their work areas. -->
+    <menuitem id="menu_lab_workbench" name="Workbench Snapshot" parent="menu_lab_ops_workbench" sequence="1"/>
+    <menuitem id="menu_lab_sample_receive" name="Receive Sample" parent="menu_lab_ops_frontdesk" sequence="4"/>
+    <menuitem id="menu_lab_result_import" name="Import Manual Results" parent="menu_lab_ops_connectivity" sequence="10"/>
+    <menuitem id="menu_lab_instrument_result_import" name="Import Instrument Results" parent="menu_lab_ops_connectivity" sequence="11"/>
+
+    <!-- Quality and compliance -->
+    <menuitem id="menu_lab_quality_verification" name="Review &amp; Release" parent="menu_laboratory_quality" sequence="10"/>
+    <menuitem id="menu_lab_quality_validation" name="Validation, Retest &amp; AI Review" parent="menu_laboratory_quality" sequence="20"/>
+    <menuitem id="menu_lab_quality_qc" name="QC &amp; EQA" parent="menu_laboratory_quality" sequence="30"/>
+    <menuitem id="menu_lab_quality_sanitation" name="Equipment, Environment &amp; Sanitation" parent="menu_laboratory_quality" sequence="40"/>
+    <menuitem id="menu_lab_quality_compliance" name="Risk, CAPA &amp; Nonconformance" parent="menu_laboratory_quality" sequence="50"/>
+    <menuitem id="menu_lab_quality_publication" name="Reports &amp; Traceability" parent="menu_laboratory_quality" sequence="60"/>
+    <menuitem id="menu_lab_quality_perm_audit" name="Audit, Evidence &amp; Interfaces" parent="menu_laboratory_quality" sequence="70"/>
+    <menuitem id="menu_lab_quality_people" name="People, Training &amp; KPI" parent="menu_laboratory_quality" sequence="80"/>
+
+    <menuitem id="menu_lab_instrument_calibration" name="Calibration Records" parent="menu_lab_quality_sanitation" sequence="35"/>
+    <menuitem id="menu_lab_kpi_dashboard" name="KPI Dashboard" parent="menu_lab_quality_people" sequence="5"/>
+
+    <!-- Customer-facing records and commercial rules -->
+    <menuitem id="menu_lab_clients_people" name="Patients, Physicians &amp; Institutions" parent="menu_laboratory_clients" sequence="10"/>
+    <menuitem id="menu_lab_clients_commercial" name="Contracts, Portal &amp; Commerce" parent="menu_laboratory_clients" sequence="20"/>
+    <menuitem id="menu_lab_patient" name="Patients" parent="menu_lab_clients_people" sequence="10"/>
+    <menuitem id="menu_lab_physician_department" name="Physician Departments" parent="menu_lab_clients_people" sequence="20"/>
+    <menuitem id="menu_lab_physician_contact" name="Physicians" parent="menu_lab_clients_people" sequence="30"/>
+    <menuitem id="menu_lab_config_catalog_rules" name="Client Catalog Rules" parent="menu_lab_clients_commercial" sequence="10"/>
+    <menuitem id="menu_lab_config_contract_prices" name="Contract Prices" parent="menu_lab_clients_commercial" sequence="20"/>
+    <menuitem id="menu_lab_ecommerce_products" name="Service Products" parent="menu_lab_clients_commercial" sequence="30"/>
+
+    <!-- Settings -->
+    <menuitem id="menu_lab_config_catalog" name="Test Catalog &amp; Request Forms" parent="menu_laboratory_config" sequence="10"/>
+    <menuitem id="menu_lab_config_templates" name="Report, Interpretation &amp; AI Templates" parent="menu_laboratory_config" sequence="20"/>
+    <menuitem id="menu_lab_config_workflow" name="Workflow, SOP &amp; Release Rules" parent="menu_laboratory_config" sequence="30"/>
+    <menuitem id="menu_lab_config_org" name="Organization, Patients &amp; Physicians" parent="menu_laboratory_config" sequence="40"/>
+    <menuitem id="menu_lab_config_inventory" name="Instruments, Reagents &amp; Storage" parent="menu_laboratory_config" sequence="50"/>
+    <menuitem id="menu_lab_config_integration" name="Interfaces, API &amp; HL7" parent="menu_laboratory_config" sequence="60"/>
+    <menuitem id="menu_lab_config_commerce" name="Portal, Commerce &amp; Contracts" parent="menu_laboratory_config" sequence="70"/>
+    <menuitem id="menu_lab_config_exception" name="Advanced Exceptions &amp; SLA" parent="menu_laboratory_config" sequence="80"/>
+</odoo>

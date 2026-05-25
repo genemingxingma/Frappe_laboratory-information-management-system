@@ -1,12 +1,14 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class LabPatient(models.Model):
     _name = "lab.patient"
     _description = "Laboratory Patient"
     _inherit = ["mail.thread", "lab.master.data.mixin"]
+    _check_company_auto = True
     _order = "name, id"
 
     active = fields.Boolean(default=True)
@@ -52,7 +54,14 @@ class LabPatient(models.Model):
     informed_consent_signed = fields.Boolean(string="Informed Consent Signed")
     informed_consent_date = fields.Date(string="Consent Date")
     note = fields.Text(string="Notes")
-    partner_id = fields.Many2one("res.partner", string="Linked Contact", readonly=True, copy=False, index=True)
+    partner_id = fields.Many2one(
+        "res.partner",
+        string="Linked Contact",
+        readonly=True,
+        copy=False,
+        index=True,
+        check_company=True,
+    )
 
     request_ids = fields.One2many("lab.test.request", "patient_id", string="Test Requests", readonly=True)
     sample_ids = fields.One2many("lab.sample", "patient_id", string="Samples", readonly=True)
@@ -102,3 +111,9 @@ class LabPatient(models.Model):
         for rec in self:
             if rec.state_id and rec.country_id != rec.state_id.country_id:
                 rec.country_id = rec.state_id.country_id
+
+    @api.constrains("company_id", "partner_id")
+    def _check_partner_company(self):
+        for rec in self:
+            if rec.partner_id.company_id and rec.partner_id.company_id != rec.company_id:
+                raise ValidationError(_("Linked contact must belong to the same company as the patient."))

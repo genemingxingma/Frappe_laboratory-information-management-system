@@ -1,30 +1,34 @@
 {
     "name": "Laboratory Management",
-    "summary": "SENAITE-style laboratory workflow",
+    "summary": "Odoo laboratory information management workflow",
     "description": """
 Laboratory management workflow implemented on Odoo.
 
 Features:
 
-- Analysis service catalog and profiles
+- Analysis service catalog and panels
 - Sample accessioning and lifecycle
 - Analysis execution and worksheet batching
 - Result verification and report release
-- More portal functions and AI functions
+- Portal request/report and AI interpretation functions
+- ISO 15189-oriented quality, calibration, sanitation, and governance workflows
 """,
-    "version": "19.0.2.0.24",
+    "version": "19.0.2.0.56",
     "category": "Healthcare",
     "author": "mamingxing",
-    "website": "https://imytest.local",
+    "website": "https://www.imytest.com",
     "license": "LGPL-3",
     "images": ["static/description/icon.png"],
     "depends": ["base", "mail", "portal", "website", "account", "product", "base_setup", "sale", "website_sale", "maintenance"],
     "assets": {
         "web.assets_web": [
             "laboratory_management/static/src/scss/chatter_sidebar.scss",
+            "laboratory_management/static/src/scss/control_center.scss",
         ],
         "web.assets_frontend": [
             "laboratory_management/static/src/scss/portal_cards.scss",
+            "laboratory_management/static/src/scss/elearning_sidebar.scss",
+            "laboratory_management/static/src/js/elearning_sidebar.js",
         ],
     },
     "data": [
@@ -52,7 +56,9 @@ Features:
         "data/lab_personnel_matrix_sequence.xml",
         "data/lab_custody_batch_sequence.xml",
         "data/lab_custody_closure_sequence.xml",
+        "data/lab_sanitation_sequence.xml",
         "data/ir_cron.xml",
+        "data/lab_ai_profile_data.xml",
         "data/report_template_data.xml",
         "data/lab_report_email_template_data.xml",
         "data/review_reason_template_data.xml",
@@ -86,6 +92,7 @@ Features:
         "views/lab_notification_views.xml",
         "views/lab_review_views.xml",
         "views/lab_profile_views.xml",
+        "views/lab_ai_profile_views.xml",
         "views/lab_report_template_views.xml",
         "views/lab_report_email_template_views.xml",
         "views/lab_test_request_views.xml",
@@ -95,10 +102,12 @@ Features:
         "views/lab_referral_views.xml",
         "views/lab_pathology_views.xml",
         "views/lab_analysis_views.xml",
+        "views/lab_result_component_views.xml",
         "views/lab_plate_views.xml",
         "views/lab_worksheet_views.xml",
         "views/lab_qc_views.xml",
         "views/lab_sample_review_views.xml",
+        "views/lab_release_gate_views.xml",
         "views/lab_sample_ai_views.xml",
         "views/lab_report_dispatch_views.xml",
         "views/lab_quality_program_views.xml",
@@ -106,6 +115,7 @@ Features:
         "views/lab_governance_evidence_views.xml",
         "views/lab_change_control_views.xml",
         "views/lab_risk_management_views.xml",
+        "views/lab_sanitation_views.xml",
         "views/lab_personnel_competency_views.xml",
         "views/lab_personnel_matrix_views.xml",
         "views/lab_training_authorization_template_views.xml",
@@ -117,6 +127,7 @@ Features:
         "views/lab_sop_advanced_governance_views.xml",
         "views/lab_reagent_views.xml",
         "views/lab_instrument_views.xml",
+        "views/lab_optimization_suite_views.xml",
         "views/lab_instrument_calibration_views.xml",
         "views/lab_interface_mapping_views.xml",
         "views/lab_interface_views.xml",
@@ -146,8 +157,9 @@ Features:
         "wizard/lab_result_import_wizard_views.xml",
         "wizard/lab_instrument_result_import_wizard_views.xml",
         "views/lab_interpretation_views.xml",
-        "views/lab_optimization_suite_views.xml",
+        "views/lab_menu_experience_views.xml",
         "views/portal_templates.xml",
+        "data/lab_translation_runtime_fix.xml",
     ],
     "installable": True,
     "application": True,

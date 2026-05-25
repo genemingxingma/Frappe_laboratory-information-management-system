@@ -84,7 +84,7 @@
             </xpath>
 
             <xpath expr="//page[field[@name='ai_review_log_ids']]" position="after">
-                <page string="Dual Review">
+                <page string="Dual Review" name="dual_review_page">
                     <group>
                         <group>
                             <field name="review_required_for_release" readonly="1"/>

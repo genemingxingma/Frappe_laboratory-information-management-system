@@ -6,6 +6,7 @@
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
+                <field name="company_id"/>
                 <field name="department"/>
                 <field name="analyst_id"/>
                 <field name="planned_date"/>
@@ -31,6 +32,7 @@
                     <group>
                         <group>
                             <field name="name" readonly="1"/>
+                            <field name="company_id"/>
                             <field name="department"/>
                             <field name="analyst_id"/>
                         </group>
@@ -46,6 +48,7 @@
                     <field name="analysis_ids" readonly="1">
                         <list>
                             <field name="sample_id"/>
+                            <field name="company_id"/>
                             <field name="service_id"/>
                             <field name="analyst_id"/>
                             <field name="result_value"/>

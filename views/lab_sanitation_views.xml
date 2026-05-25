@@ -1,0 +1,489 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_lab_sanitation_agent_tree" model="ir.ui.view">
+        <field name="name">lab.sanitation.agent.tree</field>
+        <field name="model">lab.sanitation.agent</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="agent_kind"/>
+                <field name="vendor_partner_id"/>
+                <field name="default_dilution"/>
+                <field name="default_contact_time_minutes"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lab_sanitation_agent_form" model="ir.ui.view">
+        <field name="name">lab.sanitation.agent.form</field>
+        <field name="model">lab.sanitation.agent</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" class="oe_stat_button" name="action_view_lots" icon="fa-flask">
+                            <field name="lot_count" widget="statinfo" string="Lots"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="agent_kind"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="vendor_partner_id"/>
+                            <field name="manufacturer"/>
+                            <field name="default_dilution"/>
+                            <field name="default_contact_time_minutes"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_lab_sanitation_agent_lot_tree" model="ir.ui.view">
+        <field name="name">lab.sanitation.agent.lot.tree</field>
+        <field name="model">lab.sanitation.agent.lot</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_expired" decoration-warning="is_expiring_soon">
+                <field name="name"/>
+                <field name="agent_id"/>
+                <field name="lot_number"/>
+                <field name="expiry_date"/>
+                <field name="days_to_expiry"/>
+                <field name="vendor_partner_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lab_sanitation_agent_lot_form" model="ir.ui.view">
+        <field name="name">lab.sanitation.agent.lot.form</field>
+        <field name="model">lab.sanitation.agent.lot</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="agent_id"/>
+                            <field name="lot_number"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="vendor_partner_id"/>
+                            <field name="received_date"/>
+                            <field name="opened_date"/>
+                            <field name="expiry_date"/>
+                            <field name="days_to_expiry" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Preparation">
+                        <group>
+                            <field name="dilution"/>
+                            <field name="concentration"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_lab_sanitation_agent" model="ir.actions.act_window">
+        <field name="name">Sanitation Agents</field>
+        <field name="res_model">lab.sanitation.agent</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_lab_sanitation_agent_lot" model="ir.actions.act_window">
+        <field name="name">Sanitation Agent Lots</field>
+        <field name="res_model">lab.sanitation.agent.lot</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_lab_sanitation_area_tree" model="ir.ui.view">
+        <field name="name">lab.sanitation.area.tree</field>
+        <field name="model">lab.sanitation.area</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="area_type_id"/>
+                <field name="department_id"/>
+                <field name="equipment_id"/>
+                <field name="environmental_monitoring_required"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lab_sanitation_area_form" model="ir.ui.view">
+        <field name="name">lab.sanitation.area.form</field>
+        <field name="model">lab.sanitation.area</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" class="oe_stat_button" name="action_view_plans" icon="fa-calendar">
+                            <field name="sanitation_plan_count" widget="statinfo" string="Plans"/>
+                        </button>
+                        <button type="object" class="oe_stat_button" name="action_view_logs" icon="fa-check-square-o">
+                            <field name="sanitation_log_count" widget="statinfo" string="Logs"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="area_type_id"/>
+                            <field name="scope" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="equipment_id" invisible="scope != 'instrument'"/>
+                            <field name="location_note"/>
+                            <field name="environmental_monitoring_required"/>
+                        </group>
+                    </group>
+                    <group string="SOP References">
+                        <group>
+                            <field name="cleaning_sop_reference"/>
+                            <field name="disinfection_sop_reference"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="note" placeholder="Describe sanitation scope, zoning, PPE, and special precautions."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_lab_sanitation_area_search" model="ir.ui.view">
+        <field name="name">lab.sanitation.area.search</field>
+        <field name="model">lab.sanitation.area</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="area_type_id"/>
+                <field name="department_id"/>
+                <filter string="Environmental Monitoring" name="env_monitoring" domain="[('environmental_monitoring_required', '=', True)]"/>
+                <separator string="Group By"/>
+                <filter string="Area Type" name="group_area_type" context="{'group_by': 'area_type_id'}"/>
+                <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_lab_sanitation_area" model="ir.actions.act_window">
+        <field name="name">Sanitation Areas</field>
+        <field name="res_model">lab.sanitation.area</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_lab_sanitation_area_search"/>
+    </record>
+
+    <record id="view_lab_sanitation_plan_tree" model="ir.ui.view">
+        <field name="name">lab.sanitation.plan.tree</field>
+        <field name="model">lab.sanitation.plan</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_overdue">
+                <field name="name"/>
+                <field name="area_id"/>
+                <field name="sanitation_type_id"/>
+                <field name="interval_unit"/>
+                <field name="responsible_user_id"/>
+                <field name="next_due_datetime"/>
+                <field name="last_done_datetime"/>
+                <field name="is_overdue"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lab_sanitation_plan_form" model="ir.ui.view">
+        <field name="name">lab.sanitation.plan.form</field>
+        <field name="model">lab.sanitation.plan</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate_log" type="object" string="Create Execution Log" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_governance_evidence" icon="fa-link">
+                            <field name="evidence_count" widget="statinfo" string="Evidence Links"/>
+                        </button>
+                        <button type="object" class="oe_stat_button" name="action_view_logs" icon="fa-check-square-o">
+                            <field name="sanitation_log_count" widget="statinfo" string="Logs"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="area_id"/>
+                            <field name="scope" readonly="1"/>
+                            <field name="equipment_id" readonly="1"/>
+                            <field name="sanitation_type_id"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="responsible_user_id"/>
+                            <field name="reviewer_id"/>
+                            <field name="quality_owner_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="start_datetime"/>
+                            <field name="last_done_datetime" readonly="1"/>
+                            <field name="next_due_datetime" readonly="1"/>
+                            <field name="is_overdue" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Schedule">
+                        <group>
+                            <field name="interval_unit"/>
+                            <field name="interval_days" invisible="interval_unit != 'custom'"/>
+                        </group>
+                        <group>
+                            <field name="signoff_required"/>
+                            <field name="create_risk_if_failed"/>
+                            <field name="create_nonconformance_if_failed"/>
+                            <field name="create_activity_if_overdue"/>
+                        </group>
+                    </group>
+                    <group string="Execution Defaults">
+                        <group>
+                            <field name="sanitation_agent_id"/>
+                            <field name="sanitation_agent_lot_id"/>
+                            <field name="cleaning_agent_name"/>
+                            <field name="cleaning_agent_lot"/>
+                            <field name="dilution"/>
+                        </group>
+                        <group>
+                            <field name="contact_time_minutes"/>
+                        </group>
+                    </group>
+                    <group string="Electronic Evidence Defaults">
+                        <group>
+                            <field name="controlled_document_reference"/>
+                            <field name="controlled_document_ref"/>
+                            <field name="approval_reference"/>
+                            <field name="approval_record_ref"/>
+                        </group>
+                        <group>
+                            <field name="electronic_signature_reference"/>
+                            <field name="signature_record_ref"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="note" placeholder="Describe daily or periodic sanitation steps, PPE, and escalation rules."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_lab_sanitation_plan_search" model="ir.ui.view">
+        <field name="name">lab.sanitation.plan.search</field>
+        <field name="model">lab.sanitation.plan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="area_id"/>
+                <field name="sanitation_type_id"/>
+                <field name="responsible_user_id"/>
+                <filter string="Overdue" name="overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <separator string="Group By"/>
+                <filter string="Area" name="group_area" context="{'group_by': 'area_id'}"/>
+                <filter string="Type" name="group_type" context="{'group_by': 'sanitation_type_id'}"/>
+                <filter string="Responsible" name="group_responsible" context="{'group_by': 'responsible_user_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_lab_sanitation_plan" model="ir.actions.act_window">
+        <field name="name">Sanitation Plans</field>
+        <field name="res_model">lab.sanitation.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_lab_sanitation_plan_search"/>
+    </record>
+
+    <record id="view_lab_sanitation_log_tree" model="ir.ui.view">
+        <field name="name">lab.sanitation.log.tree</field>
+        <field name="model">lab.sanitation.log</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'issue'" decoration-warning="state == 'in_progress'">
+                <field name="name"/>
+                <field name="scheduled_datetime"/>
+                <field name="area_id"/>
+                <field name="sanitation_type_id"/>
+                <field name="performer_id"/>
+                <field name="reviewer_id"/>
+                <field name="state"/>
+                <field name="result"/>
+                <field name="risk_register_id"/>
+                <field name="nonconformance_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lab_sanitation_log_form" model="ir.ui.view">
+        <field name="name">lab.sanitation.log.form</field>
+        <field name="model">lab.sanitation.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start" class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_mark_done" type="object" string="Mark Done" class="btn-primary" invisible="state not in ('draft','in_progress')"/>
+                    <button name="action_mark_issue" type="object" string="Report Issue" class="btn-secondary" invisible="state not in ('draft','in_progress')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('done','cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done,issue,cancel"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_governance_evidence" icon="fa-link">
+                            <field name="evidence_count" widget="statinfo" string="Evidence Links"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="plan_id"/>
+                            <field name="area_id"/>
+                            <field name="scope" readonly="1"/>
+                            <field name="equipment_id" readonly="1"/>
+                            <field name="sanitation_type_id"/>
+                        </group>
+                        <group>
+                            <field name="scheduled_datetime"/>
+                            <field name="started_datetime"/>
+                            <field name="completed_datetime" readonly="1"/>
+                            <field name="responsible_user_id"/>
+                            <field name="performer_id"/>
+                            <field name="reviewer_id"/>
+                        </group>
+                    </group>
+                    <group string="Execution Details">
+                        <group>
+                            <field name="sanitation_agent_id"/>
+                            <field name="sanitation_agent_lot_id"/>
+                            <field name="agent_name"/>
+                            <field name="agent_lot"/>
+                            <field name="dilution"/>
+                        </group>
+                        <group>
+                            <field name="contact_time_minutes"/>
+                            <field name="temperature_c"/>
+                            <field name="requires_followup"/>
+                        </group>
+                    </group>
+                    <group string="Result">
+                        <group>
+                            <field name="result"/>
+                            <field name="evidence_ready" readonly="1"/>
+                            <field name="risk_register_id" readonly="1"/>
+                            <field name="nonconformance_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Electronic Evidence">
+                        <group>
+                            <field name="controlled_document_reference"/>
+                            <field name="controlled_document_ref"/>
+                            <field name="approval_reference"/>
+                            <field name="approval_record_ref"/>
+                        </group>
+                        <group>
+                            <field name="electronic_signature_reference"/>
+                            <field name="signature_record_ref"/>
+                            <field name="evidence_block_reason" readonly="1" invisible="not evidence_block_reason"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="note" placeholder="Record completed sanitation steps, deviations, PPE, and any consumables used."/>
+                            <field name="anomaly_note" placeholder="Describe any cleaning failure, contamination event, or issue needing follow-up."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_lab_sanitation_log_search" model="ir.ui.view">
+        <field name="name">lab.sanitation.log.search</field>
+        <field name="model">lab.sanitation.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="area_id"/>
+                <field name="sanitation_type_id"/>
+                <field name="performer_id"/>
+                <field name="reviewer_id"/>
+                <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
+                <filter string="Issues" name="issue" domain="[('state', '=', 'issue')]"/>
+                <separator string="Group By"/>
+                <filter string="Area" name="group_area" context="{'group_by': 'area_id'}"/>
+                <filter string="Type" name="group_type" context="{'group_by': 'sanitation_type_id'}"/>
+                <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                <filter string="Performer" name="group_performer" context="{'group_by': 'performer_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_lab_sanitation_log" model="ir.actions.act_window">
+        <field name="name">Sanitation Logs</field>
+        <field name="res_model">lab.sanitation.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_lab_sanitation_log_search"/>
+    </record>
+
+    <menuitem id="menu_lab_quality_sanitation" name="Sanitation &amp; Environment" parent="menu_laboratory_quality" sequence="35"/>
+    <menuitem id="menu_lab_sanitation_log" name="Sanitation Logs" parent="menu_lab_quality_sanitation" action="action_lab_sanitation_log" sequence="10"/>
+    <menuitem id="menu_lab_sanitation_plan" name="Sanitation Plans" parent="menu_lab_quality_sanitation" action="action_lab_sanitation_plan" sequence="20"/>
+    <menuitem id="menu_lab_sanitation_area" name="Sanitation Areas" parent="menu_lab_quality_sanitation" action="action_lab_sanitation_area" sequence="30"/>
+    <menuitem id="menu_lab_sanitation_agent" name="Sanitation Agents" parent="menu_lab_config_inventory" action="action_lab_sanitation_agent" sequence="75"/>
+    <menuitem id="menu_lab_sanitation_agent_lot" name="Sanitation Agent Lots" parent="menu_lab_config_inventory" action="action_lab_sanitation_agent_lot" sequence="76"/>
+
+    <record id="view_maintenance_equipment_form_inherit_sanitation" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.inherit.sanitation</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button" type="object" name="action_view_sanitation_areas" icon="fa-shield">
+                    <field name="sanitation_area_count" widget="statinfo" string="Sanitation Areas"/>
+                </button>
+            </xpath>
+            <xpath expr="//page[@name='product_information']/group/group[1]" position="inside">
+                <button name="action_create_sanitation_area" type="object" string="Create Sanitation Area" class="btn-secondary" invisible="sanitation_area_count != 0"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

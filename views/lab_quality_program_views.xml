@@ -445,7 +445,7 @@
     </record>
 
     <record id="action_lab_quality_program" model="ir.actions.act_window">
-        <field name="name">Quality Programs</field>
+        <field name="name">Quality Plans</field>
         <field name="res_model">lab.quality.program</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_lab_quality_program_search"/>
@@ -466,7 +466,7 @@
     </record>
 
     <record id="action_lab_quality_kpi_snapshot" model="ir.actions.act_window">
-        <field name="name">KPI Snapshots</field>
+        <field name="name">KPI &amp; Trend Snapshots</field>
         <field name="res_model">lab.quality.kpi.snapshot</field>
         <field name="view_mode">list</field>
         <field name="search_view_id" ref="view_lab_quality_kpi_search"/>
@@ -479,8 +479,8 @@
         <field name="code">model.action_capture_kpi()</field>
     </record>
 
-    <menuitem id="menu_lab_quality_program" name="Quality Programs" parent="menu_lab_quality_qc" action="action_lab_quality_program" sequence="30"/>
+    <menuitem id="menu_lab_quality_program" name="Quality Plans" parent="menu_lab_quality_qc" action="action_lab_quality_program" sequence="30"/>
     <menuitem id="menu_lab_quality_audit" name="Internal Audits" parent="menu_lab_quality_compliance" action="action_lab_quality_audit" sequence="31"/>
     <menuitem id="menu_lab_quality_training" name="Training Sessions" parent="menu_lab_quality_people" action="action_lab_quality_training" sequence="32"/>
-    <menuitem id="menu_lab_quality_kpi" name="KPI Snapshots" parent="menu_lab_quality_people" action="action_lab_quality_kpi_snapshot" sequence="33"/>
+    <menuitem id="menu_lab_quality_kpi" name="KPI &amp; Trend Snapshots" parent="menu_lab_quality_people" action="action_lab_quality_kpi_snapshot" sequence="33"/>
 </odoo>

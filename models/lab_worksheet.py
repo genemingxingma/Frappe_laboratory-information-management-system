@@ -6,9 +6,11 @@ class LabWorksheet(models.Model):
     _name = "lab.worksheet"
     _description = "Laboratory Worksheet"
     _inherit = ["mail.thread", "mail.activity.mixin"]
+    _check_company_auto = True
     _order = "id desc"
 
     name = fields.Char(default="New", readonly=True, copy=False)
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     department = fields.Selection(
         [
             ("chemistry", "Clinical Chemistry"),
@@ -50,6 +52,7 @@ class LabWorksheet(models.Model):
     def action_load_pending(self):
         for rec in self:
             domain = [
+                ("company_id", "=", rec.company_id.id),
                 ("worksheet_id", "=", False),
                 ("state", "in", ("pending", "assigned")),
                 ("department", "=", rec.department),

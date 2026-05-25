@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+﻿from odoo import api, fields, models
 
 
 class LabResultUnit(models.Model):
@@ -13,7 +13,7 @@ class LabResultUnit(models.Model):
     active = fields.Boolean(default=True)
 
     _sql_constraints = [
-        ("lab_result_unit_code_uniq", "unique(code)", "Result unit code must be unique."),
+        ("lab_result_unit_code_uniq", "unique(code, company_id)", "Result unit code must be unique per company."),
     ]
 
     @api.model
@@ -21,7 +21,10 @@ class LabResultUnit(models.Model):
         label = (unit_name or "").strip()
         if not label:
             return False
-        rec = self.search([("name", "=", label), ("active", "=", True)], limit=1)
+        domain = [("name", "=", label), ("active", "=", True)]
+        if "company_id" in self._fields:
+            domain.append(("company_id", "=", self.env.company.id))
+        rec = self.search(domain, limit=1)
         if rec:
             return rec
         code = (
@@ -35,7 +38,17 @@ class LabResultUnit(models.Model):
             code = "unit"
         base = code
         idx = 1
-        while self.search_count([("code", "=", code)]):
+        code_domain = [("code", "=", code)]
+        if "company_id" in self._fields:
+            code_domain.append(("company_id", "=", self.env.company.id))
+        while self.search_count(code_domain):
             idx += 1
             code = f"{base}_{idx}"
-        return self.create({"name": label, "code": code, "active": True})
+            code_domain = [("code", "=", code)]
+            if "company_id" in self._fields:
+                code_domain.append(("company_id", "=", self.env.company.id))
+        vals = {"name": label, "code": code, "active": True}
+        if "company_id" in self._fields:
+            vals["company_id"] = self.env.company.id
+        return self.create(vals)
+

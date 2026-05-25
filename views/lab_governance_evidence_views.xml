@@ -76,11 +76,11 @@
     </record>
 
     <record id="action_lab_governance_evidence" model="ir.actions.act_window">
-        <field name="name">Governance Evidence</field>
+        <field name="name">Electronic Evidence</field>
         <field name="res_model">lab.governance.evidence</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_lab_governance_evidence_search"/>
     </record>
 
-    <menuitem id="menu_lab_governance_evidence" name="Governance Evidence" parent="menu_lab_quality_compliance" action="action_lab_governance_evidence" sequence="17" groups="laboratory_management.group_lab_reviewer"/>
+    <menuitem id="menu_lab_governance_evidence" name="Electronic Evidence" parent="menu_lab_quality_compliance" action="action_lab_governance_evidence" sequence="17" groups="laboratory_management.group_lab_reviewer"/>
 </odoo>

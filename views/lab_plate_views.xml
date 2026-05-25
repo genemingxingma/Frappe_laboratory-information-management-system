@@ -151,5 +151,5 @@
     </record>
 
     <menuitem id="menu_lab_plate_batch" name="Plate Batches" parent="menu_lab_ops_accession" action="action_lab_plate_batch" sequence="18"/>
-    <menuitem id="menu_lab_plate_batch_line" name="Plate Well Lines" parent="menu_lab_quality_publication" action="action_lab_plate_batch_line" sequence="18"/>
+    <menuitem id="menu_lab_plate_batch_line" name="Plate Well Lines" parent="menu_lab_quality_publication" action="action_lab_plate_batch_line" sequence="18" groups="base.group_no_one"/>
 </odoo>

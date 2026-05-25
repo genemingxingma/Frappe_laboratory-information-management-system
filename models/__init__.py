@@ -8,6 +8,7 @@ from . import lab_profile
 from . import lab_physician
 from . import lab_patient
 from . import lab_interpretation
+from . import lab_ai_profile
 from . import lab_report_template
 from . import lab_test_request
 from . import lab_dynamic_form
@@ -20,6 +21,7 @@ from . import lab_import_job
 from . import lab_governance_evidence
 from . import lab_capa
 from . import lab_sample
+from . import lab_result_component
 from . import lab_plate
 from . import lab_pathology
 from . import lab_sop
@@ -38,6 +40,7 @@ from . import lab_governance_plus
 from . import lab_workstation_governance
 from . import lab_sample_ai
 from . import lab_sample_review
+from . import lab_release_gate
 from . import lab_report_dispatch
 from . import lab_storage
 from . import lab_custody_batch
@@ -59,3 +62,5 @@ from . import lab_company_scope
 from . import lab_control_center
 from . import lab_optimization_suite
 from . import lab_instrument_calibration
+from . import lab_sanitation
+from . import lab_translation_runtime_fix

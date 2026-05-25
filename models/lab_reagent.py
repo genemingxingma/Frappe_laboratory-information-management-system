@@ -5,10 +5,12 @@ from odoo.exceptions import ValidationError
 class LabAssayKit(models.Model):
     _name = "lab.assay.kit"
     _description = "Lab Assay Kit"
+    _check_company_auto = True
     _order = "name"
 
     name = fields.Char(required=True)
     code = fields.Char(required=True)
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     vendor = fields.Char()
     manufacturer = fields.Char()
     method = fields.Selection(
@@ -21,18 +23,25 @@ class LabAssayKit(models.Model):
         default="multiplex_pcr",
         required=True,
     )
-    covered_service_ids = fields.Many2many("lab.service", string="Covered Services", required=True)
+    covered_service_ids = fields.Many2many(
+        "lab.service",
+        string="Covered Services",
+        required=True,
+        domain="[('company_id', '=', company_id)]",
+    )
     default_reactions_per_kit = fields.Float(default=96.0)
     active = fields.Boolean(default=True)
     note = fields.Text()
 
-    _kit_code_uniq = models.Constraint("unique(code)", "Assay kit code must be unique.")
+    _kit_code_uniq = models.Constraint("unique(code, company_id)", "Assay kit code must be unique per company.")
 
-    @api.constrains("covered_service_ids")
+    @api.constrains("company_id", "covered_service_ids")
     def _check_covered_services(self):
         for rec in self:
             if not rec.covered_service_ids:
                 raise ValidationError(_("Assay kit must cover at least one service."))
+            if rec.covered_service_ids.filtered(lambda service: service.company_id != rec.company_id):
+                raise ValidationError(_("Assay kit services must belong to the same company as the assay kit."))
 
     def name_get(self):
         return [(rec.id, "%s [%s]" % (rec.name, rec.code)) for rec in self]
@@ -41,16 +50,23 @@ class LabAssayKit(models.Model):
 class LabReagentLot(models.Model):
     _name = "lab.reagent.lot"
     _description = "Lab Reagent Lot"
+    _check_company_auto = True
     _order = "expiry_date, id"
 
     name = fields.Char(required=True)
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     reagent_scope = fields.Selection(
         [("single", "Single Service"), ("panel", "Multiplex Panel")],
         default="single",
         required=True,
     )
-    service_id = fields.Many2one("lab.service")
-    assay_kit_id = fields.Many2one("lab.assay.kit", string="Assay Kit")
+    service_id = fields.Many2one("lab.service", check_company=True, domain="[('company_id', '=', company_id)]")
+    assay_kit_id = fields.Many2one(
+        "lab.assay.kit",
+        string="Assay Kit",
+        check_company=True,
+        domain="[('company_id', '=', company_id)]",
+    )
     covered_service_ids = fields.Many2many(
         "lab.service",
         compute="_compute_covered_service_ids",
@@ -106,17 +122,21 @@ class LabReagentLot(models.Model):
             if rec.reagent_scope == "panel" and rec.assay_kit_id and not rec.reactions_total:
                 rec.reactions_total = rec.assay_kit_id.default_reactions_per_kit
 
-    @api.constrains("reagent_scope", "service_id", "assay_kit_id")
+    @api.constrains("company_id", "reagent_scope", "service_id", "assay_kit_id")
     def _check_scope_binding(self):
         for rec in self:
             if rec.reagent_scope == "single":
                 if not rec.service_id:
                     raise ValidationError(_("Single-service lot requires service."))
+                if rec.service_id.company_id != rec.company_id:
+                    raise ValidationError(_("Service must belong to the same company as the reagent lot."))
                 if rec.assay_kit_id:
                     raise ValidationError(_("Single-service lot cannot bind an assay kit."))
             else:
                 if not rec.assay_kit_id:
                     raise ValidationError(_("Panel lot requires assay kit."))
+                if rec.assay_kit_id.company_id != rec.company_id:
+                    raise ValidationError(_("Assay kit must belong to the same company as the reagent lot."))
                 if rec.service_id:
                     raise ValidationError(_("Panel lot should not bind single service."))
 
@@ -226,11 +246,13 @@ class LabReagentLot(models.Model):
 class LabReagentUsage(models.Model):
     _name = "lab.reagent.usage"
     _description = "Lab Reagent Usage"
+    _check_company_auto = True
     _order = "id desc"
 
-    reagent_lot_id = fields.Many2one("lab.reagent.lot", required=True, ondelete="cascade", index=True)
-    sample_id = fields.Many2one("lab.sample", index=True)
-    analysis_id = fields.Many2one("lab.sample.analysis", index=True)
+    reagent_lot_id = fields.Many2one("lab.reagent.lot", required=True, ondelete="cascade", index=True, check_company=True)
+    company_id = fields.Many2one(related="reagent_lot_id.company_id", store=True, readonly=True, index=True)
+    sample_id = fields.Many2one("lab.sample", index=True, check_company=True, domain="[('company_id', '=', company_id)]")
+    analysis_id = fields.Many2one("lab.sample.analysis", index=True, check_company=True, domain="[('company_id', '=', company_id)]")
     quantity = fields.Float(required=True, default=1.0)
     usage_time = fields.Datetime(default=fields.Datetime.now, required=True)
     state = fields.Selection([("draft", "Draft"), ("posted", "Posted"), ("cancelled", "Cancelled")], default="posted")
@@ -241,6 +263,15 @@ class LabReagentUsage(models.Model):
         for rec in self:
             if rec.quantity <= 0:
                 raise ValidationError(_("Usage quantity must be greater than 0."))
+
+    @api.constrains("reagent_lot_id", "sample_id", "analysis_id")
+    def _check_company_consistency(self):
+        for rec in self:
+            company = rec.reagent_lot_id.company_id
+            if rec.sample_id and rec.sample_id.company_id != company:
+                raise ValidationError(_("Sample must belong to the same company as the reagent usage."))
+            if rec.analysis_id and rec.analysis_id.company_id != company:
+                raise ValidationError(_("Analysis must belong to the same company as the reagent usage."))
 
     _uniq_analysis_usage = models.Constraint(
         "unique(reagent_lot_id, analysis_id)",

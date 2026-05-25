@@ -13,6 +13,7 @@ class LabInterfaceEndpoint(models.Model):
 
     name = fields.Char(required=True, tracking=True)
     code = fields.Char(required=True, tracking=True)
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     system_type = fields.Selection(
         [("lis", "LIS"), ("his", "HIS"), ("instrument", "Instrument"), ("other", "Other")],
         required=True,
@@ -419,8 +420,25 @@ class LabInterfaceJob(models.Model):
                         {
                             "service_code": line.service_id.code,
                             "result": line.result_value,
+                            "result_display": line.report_result_display,
+                            "interpretation": line.report_interpretation_display,
                             "flag": line.result_flag,
                             "state": line.state,
+                            "components": [
+                                {
+                                    "code": component.code,
+                                    "name": component.name,
+                                    "report_label": component.report_label or component.name,
+                                    "value_type": component.value_type,
+                                    "semantic_role": component.semantic_role,
+                                    "value": component.display_value,
+                                    "raw_value": component.raw_value,
+                                    "numeric_value": component.numeric_value if component.has_numeric_value else None,
+                                    "qualitative_value": component.qualitative_value,
+                                    "unit": component.unit,
+                                }
+                                for component in line.result_component_ids.sorted(lambda x: (x.sequence, x.id))
+                            ],
                         }
                         for line in self.sample_id.analysis_ids
                     ],
@@ -497,6 +515,7 @@ class LabInterfaceJob(models.Model):
 
     def _process_inbound(self, payload):
         self.ensure_one()
+        company = self.endpoint_id.external_company_id or self.endpoint_id.company_id or self.env.company
         profile = self.endpoint_id.inbound_mapping_profile_id
         if profile and profile.message_type == self.message_type:
             payload = profile.map_payload(payload)
@@ -508,7 +527,11 @@ class LabInterfaceJob(models.Model):
             for item in payload.get("lines", []):
                 service = False
                 if item.get("service_code"):
-                    service = self.env["lab.service"].search([("code", "=", item.get("service_code"))], limit=1)
+                    service = (
+                        self.env["lab.service"]
+                        .with_company(company)
+                        .search([("company_id", "=", company.id), ("code", "=", item.get("service_code"))], limit=1)
+                    )
                 if not service:
                     continue
                 lines.append(
@@ -532,6 +555,7 @@ class LabInterfaceJob(models.Model):
                     "request_type": "individual",
                     "patient_name": payload.get("patient_name") or _("External Patient"),
                     "priority": payload.get("priority") or "routine",
+                    "company_id": company.id,
                     "line_ids": lines,
                 }
             )
@@ -545,20 +569,29 @@ class LabInterfaceJob(models.Model):
             if not accession:
                 raise UserError(_("Inbound result payload requires accession."))
             sample = self.env["lab.sample"].search(
-                ["|", ("name", "=", accession), ("accession_barcode", "=", accession)],
+                [("company_id", "=", company.id), "|", ("name", "=", accession), ("accession_barcode", "=", accession)],
                 limit=1,
             )
             if not sample:
                 raise UserError(_("Sample not found for accession %s.") % accession)
             updated = 0
             for line in payload.get("results", []):
-                service = self.env["lab.service"].search([("code", "=", line.get("service_code"))], limit=1)
+                service = (
+                    self.env["lab.service"]
+                    .with_company(company)
+                    .search([("company_id", "=", company.id), ("code", "=", line.get("service_code"))], limit=1)
+                )
                 if not service:
                     continue
                 analysis = sample.analysis_ids.filtered(lambda a: a.service_id == service)[:1]
                 if not analysis:
                     continue
-                analysis.write({"result_value": str(line.get("result") or ""), "result_note": line.get("note") or False})
+                components = line.get("components") or []
+                if components:
+                    analysis.apply_result_components_payload(components)
+                    analysis.write({"result_note": line.get("note") or False})
+                else:
+                    analysis.write({"result_value": str(line.get("result") or ""), "result_note": line.get("note") or False})
                 if self.endpoint_id.auto_mark_done_inbound_result and analysis.state in ("pending", "assigned"):
                     try:
                         analysis.action_mark_done()

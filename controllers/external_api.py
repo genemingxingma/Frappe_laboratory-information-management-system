@@ -29,6 +29,40 @@ class LaboratoryExternalApi(http.Controller):
         except (TypeError, ValueError):
             return False
 
+    def _prepare_result_component_payload(self, component):
+        return {
+            "code": component.code or "",
+            "name": component.name or "",
+            "report_label": component.report_label or component.name or "",
+            "value_type": component.value_type or "",
+            "semantic_role": component.semantic_role or "",
+            "source_type": component.source_type or "",
+            "raw_value": component.raw_value or "",
+            "display_value": component.display_value or "",
+            "numeric_value": component.numeric_value if component.has_numeric_value else None,
+            "qualitative_value": component.qualitative_value or "",
+            "unit": component.unit or "",
+            "include_in_report": bool(component.include_in_report),
+            "calculation_state": component.calculation_state or "",
+            "calculation_note": component.calculation_note or "",
+        }
+
+    def _prepare_analysis_result_payload(self, line):
+        components = line.result_component_ids.sorted(lambda x: (x.sequence, x.id))
+        return {
+            "service_code": line.service_id.code,
+            "service_name": line.service_id.name,
+            "result_value": line.result_value or "",
+            "result_display": line.report_result_display or "",
+            "binary_interpretation": line.binary_interpretation or "",
+            "interpretation_display": line.report_interpretation_display or "",
+            "state": line.state,
+            "unit": line.service_id.unit or "",
+            "ref_min": line.service_id.ref_min,
+            "ref_max": line.service_id.ref_max,
+            "components": [self._prepare_result_component_payload(component) for component in components],
+        }
+
     def _resolve_country(self, payload):
         country_obj = request.env["res.country"].sudo()
         country_id = self._to_int(payload.get("country_id"))
@@ -875,19 +909,7 @@ class LaboratoryExternalApi(http.Controller):
                     "passport_no": sample.patient_id.passport_no if sample.patient_id else "",
                 },
                 "request_no": sample.request_id.name if sample.request_id else "",
-                "results": [
-                    {
-                        "service_code": line.service_id.code,
-                        "service_name": line.service_id.name,
-                        "result_value": line.result_value or "",
-                        "binary_interpretation": line.binary_interpretation or "",
-                        "state": line.state,
-                        "unit": line.service_id.unit or "",
-                        "ref_min": line.service_id.ref_min,
-                        "ref_max": line.service_id.ref_max,
-                    }
-                    for line in sample.analysis_ids
-                ],
+                "results": [self._prepare_analysis_result_payload(line) for line in sample.analysis_ids],
                 "ai_interpretation": sample.ai_interpretation_text if sample.ai_portal_visible else "",
             },
         }

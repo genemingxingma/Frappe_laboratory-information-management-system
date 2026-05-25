@@ -135,7 +135,7 @@
     </record>
 
     <record id="action_lab_operation_exception" model="ir.actions.act_window">
-        <field name="name">Exception Hub</field>
+        <field name="name">Exception Center</field>
         <field name="res_model">lab.operation.exception</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_lab_operation_exception_search"/>
@@ -291,6 +291,7 @@
                 <field name="sequence"/>
                 <field name="name"/>
                 <field name="partner_id"/>
+                <field name="company_id"/>
                 <field name="request_type"/>
                 <field name="preauthorization_required"/>
                 <field name="credit_limit"/>
@@ -310,6 +311,7 @@
                         <group>
                             <field name="sequence"/>
                             <field name="name"/>
+                            <field name="company_id"/>
                             <field name="partner_id"/>
                             <field name="request_type"/>
                         </group>
@@ -336,7 +338,7 @@
     </record>
 
     <record id="action_lab_partner_catalog_rule" model="ir.actions.act_window">
-        <field name="name">Institution Catalog Rules</field>
+        <field name="name">Client Catalog Rules</field>
         <field name="res_model">lab.partner.catalog.rule</field>
         <field name="view_mode">list,form</field>
     </record>
@@ -348,6 +350,7 @@
             <list>
                 <field name="sequence"/>
                 <field name="partner_id"/>
+                <field name="company_id"/>
                 <field name="service_id"/>
                 <field name="profile_id"/>
                 <field name="price"/>
@@ -368,6 +371,7 @@
                     <group>
                         <group>
                             <field name="sequence"/>
+                            <field name="company_id"/>
                             <field name="partner_id"/>
                             <field name="service_id"/>
                             <field name="profile_id"/>
@@ -542,27 +546,19 @@
         <field name="model">lab.control.center.wizard</field>
         <field name="inherit_id" ref="laboratory_management.view_lab_control_center_wizard_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//group[button[@name='action_open_new_request']]" position="inside">
-                <button name="action_open_runs" type="object" string="Instrument Runs"/>
-                <button name="action_open_exceptions" type="object" string="Exception Hub"/>
-                <button name="action_open_referrals" type="object" string="Referral Lifecycle"/>
-                <button name="action_open_preauthorizations" type="object" string="Preauthorizations"/>
-            </xpath>
-            <xpath expr="//group[field[@name='change_open_count'] and field[@name='waste_overdue_count']]" position="after">
-                <group string="Risk &amp; Throughput">
-                    <field name="exception_open_count" readonly="1"/>
-                    <field name="run_open_count" readonly="1"/>
-                    <field name="referral_followup_count" readonly="1"/>
-                    <field name="preauthorization_pending_count" readonly="1"/>
-                </group>
+            <xpath expr="//group[@name='cc_hidden_support_fields']/group" position="inside">
+                <field name="exception_open_count" readonly="1"/>
+                <field name="run_open_count" readonly="1"/>
+                <field name="referral_followup_count" readonly="1"/>
+                <field name="preauthorization_pending_count" readonly="1"/>
             </xpath>
         </field>
     </record>
 
     <menuitem id="menu_lab_ops_runs" name="Runs &amp; Sample Sheet" parent="menu_lab_ops_accession" action="action_lab_instrument_run" sequence="35"/>
-    <menuitem id="menu_lab_quality_exception_hub" name="Exception Hub" parent="menu_lab_quality_compliance" action="action_lab_operation_exception" sequence="14"/>
+    <menuitem id="menu_lab_quality_exception_hub" name="Exception Center" parent="menu_lab_quality_compliance" action="action_lab_operation_exception" sequence="14"/>
     <menuitem id="menu_lab_config_pathology_synoptic" name="Pathology Synoptic Templates" parent="menu_lab_config_templates" action="action_lab_pathology_synoptic_template" sequence="35"/>
     <menuitem id="menu_lab_config_workflow_routes" name="Workflow Routes" parent="menu_lab_config_workflow" action="action_lab_workflow_route" sequence="18"/>
-    <menuitem id="menu_lab_config_catalog_rules" name="Institution Catalog Rules" parent="menu_lab_config_commerce" action="action_lab_partner_catalog_rule" sequence="12"/>
+    <menuitem id="menu_lab_config_catalog_rules" name="Client Catalog Rules" parent="menu_lab_config_commerce" action="action_lab_partner_catalog_rule" sequence="12"/>
     <menuitem id="menu_lab_config_contract_prices" name="Contract Prices" parent="menu_lab_config_commerce" action="action_lab_request_partner_price" sequence="14"/>
 </odoo>

@@ -8,6 +8,8 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="department"/>
+                <field name="lab_location"/>
+                <field name="label_status"/>
                 <field name="active"/>
             </list>
         </field>
@@ -23,6 +25,9 @@
                         <field name="name"/>
                         <field name="code"/>
                         <field name="department"/>
+                        <field name="lab_location"/>
+                        <field name="label_status"/>
+                        <field name="qr_payload" readonly="1"/>
                         <field name="active"/>
                     </group>
                     <notebook>

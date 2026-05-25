@@ -189,12 +189,12 @@
     </record>
 
     <record id="action_lab_permission_matrix" model="ir.actions.act_window">
-        <field name="name">Permission Matrix</field>
+        <field name="name">Role Permission Matrix</field>
         <field name="res_model">lab.permission.matrix</field>
         <field name="view_mode">list,form</field>
     </record>
 
     <menuitem id="menu_lab_department_sop" name="Department SOP" parent="menu_lab_config_workflow" action="action_lab_department_sop" sequence="20"/>
     <menuitem id="menu_lab_retest_policy" name="Retest Policies" parent="menu_lab_config_workflow" action="action_lab_retest_policy" sequence="21"/>
-    <menuitem id="menu_lab_permission_matrix" name="Permission Matrix" parent="menu_lab_config_org" action="action_lab_permission_matrix" sequence="22"/>
+    <menuitem id="menu_lab_permission_matrix" name="Role Permission Matrix" parent="menu_lab_config_org" action="action_lab_permission_matrix" sequence="22"/>
 </odoo>

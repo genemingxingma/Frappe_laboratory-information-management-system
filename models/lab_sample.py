@@ -10,21 +10,54 @@ class LabSample(models.Model):
     _name = "lab.sample"
     _description = "Laboratory Sample (Accession)"
     _inherit = ["mail.thread", "mail.activity.mixin", "portal.mixin", "lab.master.data.mixin"]
+    _check_company_auto = True
     _order = "id desc"
 
     name = fields.Char(string="Accession No.", default="New", readonly=True, copy=False, tracking=True)
     accession_barcode = fields.Char(string="Accession Barcode", copy=False, tracking=True, index=True)
-    patient_id = fields.Many2one("lab.patient", required=True, tracking=True, index=True)
-    client_id = fields.Many2one("res.partner", string="Client/Institution", tracking=True, index=True)
-    request_id = fields.Many2one("lab.test.request", string="Test Request", copy=False, readonly=True, tracking=True, index=True)
-    parent_sample_id = fields.Many2one("lab.sample", string="Parent Sample", copy=False, readonly=True)
+    patient_id = fields.Many2one(
+        "lab.patient",
+        required=True,
+        tracking=True,
+        index=True,
+        check_company=True,
+        domain="[('company_id', '=', company_id)]",
+    )
+    client_id = fields.Many2one(
+        "res.partner",
+        string="Client/Institution",
+        tracking=True,
+        index=True,
+        check_company=True,
+        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+    )
+    request_id = fields.Many2one(
+        "lab.test.request",
+        string="Test Request",
+        copy=False,
+        readonly=True,
+        tracking=True,
+        index=True,
+        check_company=True,
+        domain="[('company_id', '=', company_id)]",
+    )
+    parent_sample_id = fields.Many2one(
+        "lab.sample",
+        string="Parent Sample",
+        copy=False,
+        readonly=True,
+        check_company=True,
+        domain="[('company_id', '=', company_id)]",
+    )
     aliquot_ids = fields.One2many("lab.sample", "parent_sample_id", string="Aliquots", readonly=True)
     aliquot_count = fields.Integer(compute="_compute_aliquot_count")
     physician_name = fields.Char()
-    profile_id = fields.Many2one("lab.profile", string="Panel")
+    profile_id = fields.Many2one("lab.profile", string="Panel", check_company=True, domain="[('company_id', '=', company_id)]")
     report_template_id = fields.Many2one(
         "lab.report.template",
         string="Report Template",
+        check_company=True,
+        domain="[('company_id', '=', company_id), ('active', '=', True)]",
         default=lambda self: self.env.ref("laboratory_management.report_template_classic", raise_if_not_found=False),
     )
     current_custodian_id = fields.Many2one("res.users", string="Current Custodian", tracking=True)
@@ -113,6 +146,25 @@ class LabSample(models.Model):
     def _compute_aliquot_count(self):
         for rec in self:
             rec.aliquot_count = len(rec.aliquot_ids)
+
+    @api.constrains("company_id", "patient_id", "client_id", "request_id", "parent_sample_id", "profile_id", "report_template_id")
+    def _check_company_consistency(self):
+        for rec in self:
+            company = rec.company_id
+            if not company:
+                continue
+            if rec.patient_id and rec.patient_id.company_id != company:
+                raise ValidationError(_("Patient must belong to the same company as the sample."))
+            if rec.client_id.company_id and rec.client_id.company_id != company:
+                raise ValidationError(_("Client/Institution must belong to the same company as the sample."))
+            if rec.request_id and rec.request_id.company_id != company:
+                raise ValidationError(_("Test request must belong to the same company as the sample."))
+            if rec.parent_sample_id and rec.parent_sample_id.company_id != company:
+                raise ValidationError(_("Parent sample must belong to the same company as the sample."))
+            if rec.profile_id and rec.profile_id.company_id != company:
+                raise ValidationError(_("Panel must belong to the same company as the sample."))
+            if rec.report_template_id and rec.report_template_id.company_id != company:
+                raise ValidationError(_("Report template must belong to the same company as the sample."))
 
     def _compute_nonconformance_count(self):
         ncr_obj = self.env["lab.nonconformance"]
@@ -274,6 +326,9 @@ class LabSample(models.Model):
                 rec.current_custodian_id = rec.create_uid.id
             if not rec.custody_ids:
                 rec._create_custody_event("register", rec.current_custodian_id, rec.custody_location, _("Sample registered"))
+            if not rec.timeline_ids:
+                event_type, note = rec._initial_timeline_event()
+                rec._log_timeline(event_type, note)
             if rec.profile_id and not rec.analysis_ids:
                 rec.action_add_profile_services()
         return records
@@ -508,7 +563,6 @@ class LabSample(models.Model):
             )
         if new_lines:
             aliquot.write({"analysis_ids": new_lines})
-        aliquot._log_timeline("draft", _("Aliquot created from %s") % self.name)
         aliquot._create_custody_event(
             "aliquot",
             self.current_custodian_id,
@@ -604,6 +658,14 @@ class LabSample(models.Model):
             }
         )
 
+    def _initial_timeline_event(self):
+        self.ensure_one()
+        if self.parent_sample_id:
+            return "aliquot", _("Aliquot created from %s") % self.parent_sample_id.name
+        if self.request_id:
+            return "draft", _("Sample created from request %s") % self.request_id.name
+        return "draft", _("Sample registered")
+
     def _create_signoff(self, action_type, note):
         self.ensure_one()
         self.env["lab.sample.signoff"].create(
@@ -694,17 +756,28 @@ class LabSample(models.Model):
 class LabSampleAnalysis(models.Model):
     _name = "lab.sample.analysis"
     _description = "Sample Analysis"
+    _check_company_auto = True
     _order = "id"
 
-    sample_id = fields.Many2one("lab.sample", required=True, ondelete="cascade")
-    retest_of_id = fields.Many2one("lab.sample.analysis", string="Retest Of", copy=False)
+    sample_id = fields.Many2one("lab.sample", required=True, ondelete="cascade", check_company=True)
+    retest_of_id = fields.Many2one("lab.sample.analysis", string="Retest Of", copy=False, check_company=True)
     retest_ids = fields.One2many("lab.sample.analysis", "retest_of_id", string="Retests", readonly=True)
     is_retest = fields.Boolean(compute="_compute_is_retest")
-    service_id = fields.Many2one("lab.service", required=True)
-    reagent_lot_id = fields.Many2one("lab.reagent.lot", string="Reagent Lot")
+    service_id = fields.Many2one(
+        "lab.service",
+        required=True,
+        check_company=True,
+        domain="[('company_id', '=', company_id)]",
+    )
+    reagent_lot_id = fields.Many2one(
+        "lab.reagent.lot",
+        string="Reagent Lot",
+        check_company=True,
+        domain="[('company_id', '=', company_id)]",
+    )
     reagent_scope = fields.Selection(related="reagent_lot_id.reagent_scope", string="Reagent Scope", store=True)
     assay_kit_id = fields.Many2one(related="reagent_lot_id.assay_kit_id", string="Assay Kit", store=True)
-    worksheet_id = fields.Many2one("lab.worksheet")
+    worksheet_id = fields.Many2one("lab.worksheet", check_company=True, domain="[('company_id', '=', company_id)]")
     analyst_id = fields.Many2one("res.users", string="Analyst")
     state = fields.Selection(
         [
@@ -770,6 +843,23 @@ class LabSampleAnalysis(models.Model):
     def _compute_is_retest(self):
         for rec in self:
             rec.is_retest = bool(rec.retest_of_id)
+
+    @api.constrains("company_id", "sample_id", "retest_of_id", "service_id", "reagent_lot_id", "worksheet_id")
+    def _check_company_consistency(self):
+        for rec in self:
+            company = rec.company_id or rec.sample_id.company_id
+            if not company:
+                continue
+            if rec.sample_id and rec.sample_id.company_id != company:
+                raise ValidationError(_("Sample analysis must belong to the same company as the sample."))
+            if rec.retest_of_id and rec.retest_of_id.company_id != company:
+                raise ValidationError(_("Retest source must belong to the same company as the analysis."))
+            if rec.service_id and rec.service_id.company_id != company:
+                raise ValidationError(_("Service must belong to the same company as the analysis."))
+            if rec.reagent_lot_id and rec.reagent_lot_id.company_id != company:
+                raise ValidationError(_("Reagent lot must belong to the same company as the analysis."))
+            if rec.worksheet_id and rec.worksheet_id.company_id != company:
+                raise ValidationError(_("Worksheet must belong to the same company as the analysis."))
 
     def _compute_review_overdue(self):
         now = fields.Datetime.now()

@@ -3,28 +3,28 @@
     <!-- Operations -->
     <menuitem id="menu_lab_ops_frontdesk" name="Front Desk" parent="menu_laboratory_operations" sequence="10"/>
     <menuitem id="menu_lab_ops_billing" name="Billing" parent="menu_laboratory_operations" sequence="20"/>
-    <menuitem id="menu_lab_ops_accession" name="Accession &amp; Processing" parent="menu_laboratory_operations" sequence="30"/>
-    <menuitem id="menu_lab_ops_workbench" name="Workbench &amp; Tasks" parent="menu_laboratory_operations" sequence="40"/>
-    <menuitem id="menu_lab_ops_connectivity" name="Connectivity &amp; Imports" parent="menu_laboratory_operations" sequence="50"/>
+    <menuitem id="menu_lab_ops_accession" name="Samples &amp; Processing" parent="menu_laboratory_operations" sequence="30"/>
+    <menuitem id="menu_lab_ops_workbench" name="Workbenches &amp; Tasks" parent="menu_laboratory_operations" sequence="40"/>
+    <menuitem id="menu_lab_ops_connectivity" name="Interfaces &amp; Imports" parent="menu_laboratory_operations" sequence="50"/>
     <menuitem id="menu_lab_ops_custody" name="Chain of Custody" parent="menu_laboratory_operations" sequence="60"/>
-    <menuitem id="menu_lab_ops_specialty" name="Specialty &amp; Referral" parent="menu_laboratory_operations" sequence="70"/>
+    <menuitem id="menu_lab_ops_specialty" name="Specialty Testing" parent="menu_laboratory_operations" sequence="70"/>
 
     <!-- Quality -->
-    <menuitem id="menu_lab_quality_verification" name="Verification Queues" parent="menu_laboratory_quality" sequence="10"/>
-    <menuitem id="menu_lab_quality_validation" name="Validation &amp; Retest" parent="menu_laboratory_quality" sequence="20"/>
-    <menuitem id="menu_lab_quality_qc" name="QC &amp; EQA Programs" parent="menu_laboratory_quality" sequence="30"/>
-    <menuitem id="menu_lab_quality_compliance" name="Compliance &amp; CAPA" parent="menu_laboratory_quality" sequence="40"/>
-    <menuitem id="menu_lab_quality_perm_audit" name="Governance, Permissions &amp; Interfaces" parent="menu_laboratory_quality" sequence="50"/>
-    <menuitem id="menu_lab_quality_publication" name="Release &amp; Traceability" parent="menu_laboratory_quality" sequence="60"/>
-    <menuitem id="menu_lab_quality_people" name="Training &amp; Metrics" parent="menu_laboratory_quality" sequence="70"/>
+    <menuitem id="menu_lab_quality_verification" name="Review Queues" parent="menu_laboratory_quality" sequence="10"/>
+    <menuitem id="menu_lab_quality_validation" name="Validation, AI &amp; Retest" parent="menu_laboratory_quality" sequence="20"/>
+    <menuitem id="menu_lab_quality_qc" name="QC &amp; EQA" parent="menu_laboratory_quality" sequence="30"/>
+    <menuitem id="menu_lab_quality_compliance" name="Risk, CAPA &amp; Compliance" parent="menu_laboratory_quality" sequence="40"/>
+    <menuitem id="menu_lab_quality_perm_audit" name="Governance &amp; Interfaces" parent="menu_laboratory_quality" sequence="50"/>
+    <menuitem id="menu_lab_quality_publication" name="Reporting &amp; Traceability" parent="menu_laboratory_quality" sequence="60"/>
+    <menuitem id="menu_lab_quality_people" name="Training, Authorization &amp; KPI" parent="menu_laboratory_quality" sequence="70"/>
 
     <!-- Configuration -->
-    <menuitem id="menu_lab_config_catalog" name="Test Catalog" parent="menu_laboratory_config" sequence="10"/>
-    <menuitem id="menu_lab_config_templates" name="Report &amp; Interpretation Templates" parent="menu_laboratory_config" sequence="20"/>
-    <menuitem id="menu_lab_config_workflow" name="Workflow &amp; SOP" parent="menu_laboratory_config" sequence="30"/>
-    <menuitem id="menu_lab_config_integration" name="Integration Settings" parent="menu_laboratory_config" sequence="40"/>
-    <menuitem id="menu_lab_config_org" name="Organization &amp; Roles" parent="menu_laboratory_config" sequence="50"/>
-    <menuitem id="menu_lab_config_exception" name="Exception &amp; SLA Templates" parent="menu_laboratory_config" sequence="60"/>
-    <menuitem id="menu_lab_config_inventory" name="Inventory &amp; Devices" parent="menu_laboratory_config" sequence="70"/>
-    <menuitem id="menu_lab_config_commerce" name="Commerce" parent="menu_laboratory_config" sequence="80"/>
+    <menuitem id="menu_lab_config_catalog" name="Test Catalog &amp; Forms" parent="menu_laboratory_config" sequence="10"/>
+    <menuitem id="menu_lab_config_templates" name="Reports, Interpretation &amp; AI" parent="menu_laboratory_config" sequence="20"/>
+    <menuitem id="menu_lab_config_workflow" name="Workflow, SOP &amp; Rules" parent="menu_laboratory_config" sequence="30"/>
+    <menuitem id="menu_lab_config_integration" name="Interfaces &amp; Protocols" parent="menu_laboratory_config" sequence="40"/>
+    <menuitem id="menu_lab_config_org" name="Organization, People &amp; Access" parent="menu_laboratory_config" sequence="50"/>
+    <menuitem id="menu_lab_config_exception" name="Exceptions &amp; SLA" parent="menu_laboratory_config" sequence="60"/>
+    <menuitem id="menu_lab_config_inventory" name="Supplies, Storage &amp; Instruments" parent="menu_laboratory_config" sequence="70"/>
+    <menuitem id="menu_lab_config_commerce" name="Commerce &amp; Contracts" parent="menu_laboratory_config" sequence="80"/>
 </odoo>

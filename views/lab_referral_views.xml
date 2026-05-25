@@ -56,7 +56,7 @@
     </record>
 
     <record id="action_lab_referral_lab" model="ir.actions.act_window">
-        <field name="name">Referral Labs</field>
+        <field name="name">Referral Laboratories</field>
         <field name="res_model">lab.referral.lab</field>
         <field name="view_mode">list,form</field>
     </record>
@@ -204,5 +204,5 @@
     </record>
 
     <menuitem id="menu_lab_referral_order" name="Referral Orders" parent="menu_lab_ops_specialty" action="action_lab_referral_order" sequence="55"/>
-    <menuitem id="menu_lab_referral_lab" name="Referral Labs" parent="menu_lab_config_org" action="action_lab_referral_lab" sequence="25"/>
+    <menuitem id="menu_lab_referral_lab" name="Referral Laboratories" parent="menu_lab_config_org" action="action_lab_referral_lab" sequence="25"/>
 </odoo>

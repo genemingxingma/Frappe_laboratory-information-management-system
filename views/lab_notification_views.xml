@@ -33,14 +33,14 @@
     </record>
 
     <record id="action_lab_manual_review_digest_config" model="ir.actions.act_window">
-        <field name="name">Digest Notification Config</field>
+        <field name="name">Manual Review Digest</field>
         <field name="res_model">lab.manual.review.digest.config</field>
         <field name="view_mode">list,form</field>
     </record>
 
     <menuitem
         id="menu_lab_manual_review_digest_config"
-        name="Digest Notification Config"
+        name="Manual Review Digest"
         parent="menu_lab_config_templates"
         action="action_lab_manual_review_digest_config"
         sequence="45"

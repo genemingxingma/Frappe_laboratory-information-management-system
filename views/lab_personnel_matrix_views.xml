@@ -128,5 +128,5 @@
     </record>
 
     <menuitem id="menu_lab_personnel_matrix_run" name="Personnel Matrix" parent="menu_lab_quality_people" action="action_lab_personnel_matrix_run" sequence="48" groups="laboratory_management.group_lab_reviewer"/>
-    <menuitem id="menu_lab_personnel_matrix_run_line" name="Personnel Matrix Lines" parent="menu_lab_quality_people" action="action_lab_personnel_matrix_run_line" sequence="49" groups="laboratory_management.group_lab_reviewer"/>
+    <menuitem id="menu_lab_personnel_matrix_run_line" name="Personnel Matrix Lines" parent="menu_lab_quality_people" action="action_lab_personnel_matrix_run_line" sequence="49" groups="base.group_no_one"/>
 </odoo>

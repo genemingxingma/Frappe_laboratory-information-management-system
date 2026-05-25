@@ -207,6 +207,177 @@
         <field name="perm_create">1</field>
         <field name="perm_unlink">1</field>
     </record>
+    <record id="access_lab_sanitation_area_type_user" model="ir.model.access">
+        <field name="name">lab.sanitation.area.type.user</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.area.type')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_user"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">0</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_sanitation_area_type_manager" model="ir.model.access">
+        <field name="name">lab.sanitation.area.type.manager</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.area.type')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+    <record id="access_lab_sanitation_type_user" model="ir.model.access">
+        <field name="name">lab.sanitation.type.user</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.type')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_user"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">0</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_sanitation_type_manager" model="ir.model.access">
+        <field name="name">lab.sanitation.type.manager</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.type')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+    <record id="access_lab_sanitation_agent_user" model="ir.model.access">
+        <field name="name">lab.sanitation.agent.user</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.agent')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_user"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">0</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_sanitation_agent_manager" model="ir.model.access">
+        <field name="name">lab.sanitation.agent.manager</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.agent')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+    <record id="access_lab_sanitation_agent_lot_user" model="ir.model.access">
+        <field name="name">lab.sanitation.agent.lot.user</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.agent.lot')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_user"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">0</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_sanitation_agent_lot_manager" model="ir.model.access">
+        <field name="name">lab.sanitation.agent.lot.manager</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.agent.lot')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+    <record id="access_lab_sanitation_area_user" model="ir.model.access">
+        <field name="name">lab.sanitation.area.user</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.area')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_user"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">0</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_sanitation_area_manager" model="ir.model.access">
+        <field name="name">lab.sanitation.area.manager</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.area')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+    <record id="access_lab_sanitation_area_quality_manager" model="ir.model.access">
+        <field name="name">lab.sanitation.area.quality.manager</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.area')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_quality_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+    <record id="access_lab_sanitation_plan_user" model="ir.model.access">
+        <field name="name">lab.sanitation.plan.user</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.plan')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_user"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">0</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_sanitation_plan_reviewer" model="ir.model.access">
+        <field name="name">lab.sanitation.plan.reviewer</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.plan')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_reviewer"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_sanitation_plan_manager" model="ir.model.access">
+        <field name="name">lab.sanitation.plan.manager</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.plan')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+    <record id="access_lab_sanitation_plan_quality_manager" model="ir.model.access">
+        <field name="name">lab.sanitation.plan.quality.manager</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.plan')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_quality_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+    <record id="access_lab_sanitation_log_user" model="ir.model.access">
+        <field name="name">lab.sanitation.log.user</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.log')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_user"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">0</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_sanitation_log_reviewer" model="ir.model.access">
+        <field name="name">lab.sanitation.log.reviewer</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.log')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_reviewer"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_sanitation_log_manager" model="ir.model.access">
+        <field name="name">lab.sanitation.log.manager</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.log')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+    <record id="access_lab_sanitation_log_quality_manager" model="ir.model.access">
+        <field name="name">lab.sanitation.log.quality.manager</field>
+        <field name="model_id" search="[('model','=','lab.sanitation.log')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_quality_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
     <record id="access_lab_physician_department_user" model="ir.model.access">
         <field name="name">lab.physician.department.user</field>
         <field name="model_id" search="[('model','=','lab.physician.department')]"/>
@@ -783,6 +954,51 @@
         <field name="perm_create">1</field>
         <field name="perm_unlink">0</field>
     </record>
+    <record id="access_lab_result_component_template_user" model="ir.model.access">
+        <field name="name">lab.result.component.template.user</field>
+        <field name="model_id" search="[('model','=','lab.result.component.template')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_user"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">0</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_result_component_template_manager" model="ir.model.access">
+        <field name="name">lab.result.component.template.manager</field>
+        <field name="model_id" search="[('model','=','lab.result.component.template')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+    <record id="access_lab_analysis_result_line_user" model="ir.model.access">
+        <field name="name">lab.sample.analysis.result.line.user</field>
+        <field name="model_id" search="[('model','=','lab.sample.analysis.result.line')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_user"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_analysis_result_line_reviewer" model="ir.model.access">
+        <field name="name">lab.sample.analysis.result.line.reviewer</field>
+        <field name="model_id" search="[('model','=','lab.sample.analysis.result.line')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_reviewer"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_analysis_result_line_manager" model="ir.model.access">
+        <field name="name">lab.sample.analysis.result.line.manager</field>
+        <field name="model_id" search="[('model','=','lab.sample.analysis.result.line')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
     <record id="access_lab_amendment_user" model="ir.model.access">
         <field name="name">lab.sample.amendment.user</field>
         <field name="model_id" search="[('model','=','lab.sample.amendment')]"/>
@@ -921,6 +1137,15 @@
     <record id="access_lab_analysis_portal" model="ir.model.access">
         <field name="name">lab.sample.analysis.portal</field>
         <field name="model_id" search="[('model','=','lab.sample.analysis')]"/>
+        <field name="group_id" ref="base.group_portal"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">0</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_analysis_result_line_portal" model="ir.model.access">
+        <field name="name">lab.sample.analysis.result.line.portal</field>
+        <field name="model_id" search="[('model','=','lab.sample.analysis.result.line')]"/>
         <field name="group_id" ref="base.group_portal"/>
         <field name="perm_read">1</field>
         <field name="perm_write">0</field>
@@ -3720,6 +3945,51 @@
     <record id="access_lab_request_partner_price_manager" model="ir.model.access">
         <field name="name">lab.request.partner.price.manager</field>
         <field name="model_id" search="[('model','=','lab.request.partner.price')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+    <record id="access_lab_ai_interpretation_profile_user" model="ir.model.access">
+        <field name="name">lab.ai.interpretation.profile.user</field>
+        <field name="model_id" search="[('model','=','lab.ai.interpretation.profile')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_user"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">0</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_ai_interpretation_profile_manager" model="ir.model.access">
+        <field name="name">lab.ai.interpretation.profile.manager</field>
+        <field name="model_id" search="[('model','=','lab.ai.interpretation.profile')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_manager"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">1</field>
+    </record>
+    <record id="access_lab_release_blocker_user" model="ir.model.access">
+        <field name="name">lab.release.blocker.user</field>
+        <field name="model_id" search="[('model','=','lab.release.blocker')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_user"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">0</field>
+        <field name="perm_create">0</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_release_blocker_reviewer" model="ir.model.access">
+        <field name="name">lab.release.blocker.reviewer</field>
+        <field name="model_id" search="[('model','=','lab.release.blocker')]"/>
+        <field name="group_id" ref="laboratory_management.group_lab_reviewer"/>
+        <field name="perm_read">1</field>
+        <field name="perm_write">1</field>
+        <field name="perm_create">1</field>
+        <field name="perm_unlink">0</field>
+    </record>
+    <record id="access_lab_release_blocker_manager" model="ir.model.access">
+        <field name="name">lab.release.blocker.manager</field>
+        <field name="model_id" search="[('model','=','lab.release.blocker')]"/>
         <field name="group_id" ref="laboratory_management.group_lab_manager"/>
         <field name="perm_read">1</field>
         <field name="perm_write">1</field>

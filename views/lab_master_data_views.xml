@@ -8,6 +8,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="company_id"/>
                 <field name="is_default"/>
                 <field name="active"/>
             </list>
@@ -22,6 +23,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="company_id"/>
                 <field name="is_default"/>
                 <field name="active"/>
             </list>
@@ -36,6 +38,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="company_id"/>
                 <field name="is_default"/>
                 <field name="active"/>
             </list>
@@ -49,6 +52,7 @@
             <list create="0" delete="0">
                 <field name="name"/>
                 <field name="code"/>
+                <field name="company_id"/>
                 <field name="allowed_service_count" string="Services"/>
                 <field name="allowed_profile_count" string="Profiles"/>
             </list>
@@ -65,6 +69,7 @@
                         <group>
                             <field name="name" readonly="1"/>
                             <field name="code" readonly="1"/>
+                            <field name="company_id" readonly="1"/>
                             <field name="allowed_service_count" readonly="1"/>
                             <field name="allowed_profile_count" readonly="1"/>
                         </group>
@@ -96,6 +101,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="company_id"/>
                 <field name="is_default"/>
                 <field name="active"/>
             </list>
@@ -110,6 +116,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="company_id"/>
                 <field name="is_default"/>
                 <field name="active"/>
             </list>
@@ -124,6 +131,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="company_id"/>
                 <field name="is_default"/>
                 <field name="active"/>
             </list>
@@ -138,6 +146,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="company_id"/>
                 <field name="is_default"/>
                 <field name="active"/>
             </list>
@@ -152,6 +161,42 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="company_id"/>
+                <field name="is_default"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lab_sanitation_area_type_list" model="ir.ui.view">
+        <field name="name">lab.sanitation.area.type.list</field>
+        <field name="model">lab.sanitation.area.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="company_id"/>
+                <field name="scope"/>
+                <field name="is_default"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lab_sanitation_type_list" model="ir.ui.view">
+        <field name="name">lab.sanitation.type.list</field>
+        <field name="model">lab.sanitation.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="company_id"/>
+                <field name="default_contact_time_minutes"/>
+                <field name="default_requires_followup"/>
+                <field name="default_create_risk_if_failed"/>
+                <field name="default_create_nonconformance_if_failed"/>
                 <field name="is_default"/>
                 <field name="active"/>
             </list>
@@ -214,7 +259,19 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_lab_master_data_root" name="Master Data" parent="menu_lab_config_org" sequence="5"/>
+    <record id="action_lab_sanitation_area_type" model="ir.actions.act_window">
+        <field name="name">Sanitation Area Types</field>
+        <field name="res_model">lab.sanitation.area.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_lab_sanitation_type" model="ir.actions.act_window">
+        <field name="name">Sanitation Types</field>
+        <field name="res_model">lab.sanitation.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_lab_master_data_root" name="Reference Data" parent="menu_lab_config_org" sequence="5"/>
     <menuitem id="menu_lab_department_type" name="Departments" parent="menu_lab_master_data_root" action="action_lab_department_type" sequence="10"/>
     <menuitem id="menu_lab_sample_type" name="Sample Types" parent="menu_lab_master_data_root" action="action_lab_sample_type" sequence="20"/>
     <menuitem id="menu_lab_priority_type" name="Priorities" parent="menu_lab_master_data_root" action="action_lab_priority_type" sequence="30"/>
@@ -224,4 +281,6 @@
     <menuitem id="menu_lab_waste_type" name="Waste Types" parent="menu_lab_master_data_root" action="action_lab_waste_type" sequence="70"/>
     <menuitem id="menu_lab_waste_treatment_method" name="Waste Treatment Methods" parent="menu_lab_master_data_root" action="action_lab_waste_treatment_method" sequence="80"/>
     <menuitem id="menu_lab_calibration_type" name="Calibration Types" parent="menu_lab_master_data_root" action="action_lab_calibration_type" sequence="90"/>
+    <menuitem id="menu_lab_sanitation_area_type" name="Sanitation Area Types" parent="menu_lab_master_data_root" action="action_lab_sanitation_area_type" sequence="100"/>
+    <menuitem id="menu_lab_sanitation_type" name="Sanitation Types" parent="menu_lab_master_data_root" action="action_lab_sanitation_type" sequence="110"/>
 </odoo>

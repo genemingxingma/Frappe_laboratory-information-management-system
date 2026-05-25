@@ -1,0 +1,24 @@
+@media (min-width: 992px) {
+    .o_wslides_fs_main .o_wslides_fs_sidebar,
+    .o_wslides_fs_main .o_wslides_fs_sidebar.o_wslides_fs_sidebar_hidden {
+        width: clamp(320px, 25vw, 420px) !important;
+        min-width: 320px !important;
+    }
+
+    .o_wslides_fs_main .o_wslides_fs_sidebar.o_wslides_fs_sidebar_hidden .o_wslides_fs_sidebar_top,
+    .o_wslides_fs_main .o_wslides_fs_sidebar.o_wslides_fs_sidebar_hidden .o_wslides_fs_sidebar_content {
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    .o_wslides_fs_main .o_wslides_fs_sidebar_section_slides.collapse,
+    .o_wslides_fs_main .o_wslides_fs_sidebar_section_slides.collapse:not(.show) {
+        display: block !important;
+        visibility: visible !important;
+    }
+
+    .o_wslides_fs_main .o_wslides_fs_toggle_sidebar {
+        opacity: 0.45;
+    }
+}

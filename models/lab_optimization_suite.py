@@ -35,7 +35,7 @@ class LabWorkflowRoute(models.Model):
         if self.default_user_id:
             return self.default_user_id.id
         if self.role_group_id:
-            user = self.env["res.users"].search([("groups_id", "in", self.role_group_id.ids), ("share", "=", False)], limit=1)
+            user = self.env["res.users"].search([("group_ids", "in", self.role_group_id.ids), ("share", "=", False)], limit=1)
             if user:
                 return user.id
         return self.env.user.id
@@ -115,7 +115,7 @@ class LabActivityHelperMixin(models.AbstractModel):
                     "user_id": user_id,
                     "summary": summary,
                     "note": entry.get("note") or "",
-                    "date_deadline": entry.get("date_deadline"),
+                    "date_deadline": entry.get("date_deadline") or fields.Date.context_today(self),
                 }
             )
         if not vals_list:
@@ -433,17 +433,37 @@ class LabPartnerCatalogRule(models.Model):
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
     name = fields.Char(required=True, translate=True)
-    partner_id = fields.Many2one("res.partner", required=True, ondelete="cascade", index=True)
-    company_id = fields.Many2one(related="partner_id.company_id", store=True, readonly=True)
+    partner_id = fields.Many2one(
+        "res.partner",
+        required=True,
+        ondelete="cascade",
+        index=True,
+        check_company=True,
+        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+    )
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     request_type = fields.Selection(
         [("individual", "Individual"), ("institution", "Institution")],
         default="institution",
         required=True,
     )
-    allowed_service_ids = fields.Many2many("lab.service", string="Allowed Services")
-    allowed_profile_ids = fields.Many2many("lab.profile", string="Allowed Panels")
+    allowed_service_ids = fields.Many2many(
+        "lab.service",
+        string="Allowed Services",
+        domain="[('company_id', '=', company_id)]",
+    )
+    allowed_profile_ids = fields.Many2many(
+        "lab.profile",
+        string="Allowed Panels",
+        domain="[('company_id', '=', company_id)]",
+    )
     exclude_selected = fields.Boolean(string="Exclude Selected", default=False)
-    default_report_template_id = fields.Many2one("lab.report.template", string="Default Report Template")
+    default_report_template_id = fields.Many2one(
+        "lab.report.template",
+        string="Default Report Template",
+        check_company=True,
+        domain="[('company_id', '=', company_id)]",
+    )
     preauthorization_required = fields.Boolean(default=False)
     require_contract_reference = fields.Boolean(default=False)
     credit_limit = fields.Monetary(currency_field="currency_id")
@@ -457,6 +477,18 @@ class LabPartnerCatalogRule(models.Model):
         default="manual",
     )
     note = fields.Text()
+
+    @api.constrains("company_id", "partner_id", "allowed_service_ids", "allowed_profile_ids", "default_report_template_id")
+    def _check_company_consistency(self):
+        for rec in self:
+            if rec.partner_id.company_id and rec.partner_id.company_id != rec.company_id:
+                raise ValidationError(_("Institution must belong to the same company as the catalog rule."))
+            if rec.allowed_service_ids.filtered(lambda service: service.company_id != rec.company_id):
+                raise ValidationError(_("Allowed services must belong to the same company as the catalog rule."))
+            if rec.allowed_profile_ids.filtered(lambda panel: panel.company_id != rec.company_id):
+                raise ValidationError(_("Allowed panels must belong to the same company as the catalog rule."))
+            if rec.default_report_template_id and rec.default_report_template_id.company_id != rec.company_id:
+                raise ValidationError(_("Default report template must belong to the same company as the catalog rule."))
 
 
 class ResPartnerLabOptimization(models.Model):
@@ -472,6 +504,7 @@ class ResPartnerLabOptimization(models.Model):
         for rec in self:
             invoices = invoice_obj.search(
                 [
+                    ("company_id", "=", self.env.company.id),
                     ("partner_id", "child_of", rec.commercial_partner_id.ids or rec.ids),
                     ("state", "in", ("issued", "partially_paid")),
                 ]
@@ -506,10 +539,17 @@ class LabRequestPartnerPrice(models.Model):
 
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
-    partner_id = fields.Many2one("res.partner", required=True, ondelete="cascade", index=True)
-    company_id = fields.Many2one(related="partner_id.company_id", store=True, readonly=True)
-    service_id = fields.Many2one("lab.service")
-    profile_id = fields.Many2one("lab.profile")
+    partner_id = fields.Many2one(
+        "res.partner",
+        required=True,
+        ondelete="cascade",
+        index=True,
+        check_company=True,
+        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+    )
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
+    service_id = fields.Many2one("lab.service", check_company=True, domain="[('company_id', '=', company_id)]")
+    profile_id = fields.Many2one("lab.profile", check_company=True, domain="[('company_id', '=', company_id)]")
     currency_id = fields.Many2one("res.currency", default=lambda self: self.env.company.currency_id, required=True)
     price = fields.Monetary(required=True, currency_field="currency_id")
     contract_reference = fields.Char()
@@ -521,6 +561,12 @@ class LabRequestPartnerPrice(models.Model):
         for rec in self:
             if bool(rec.service_id) == bool(rec.profile_id):
                 raise ValidationError(_("Partner-specific price must target exactly one service or one panel."))
+            if rec.partner_id.company_id and rec.partner_id.company_id != rec.company_id:
+                raise ValidationError(_("Partner must belong to the same company as the price rule."))
+            if rec.service_id and rec.service_id.company_id != rec.company_id:
+                raise ValidationError(_("Service must belong to the same company as the price rule."))
+            if rec.profile_id and rec.profile_id.company_id != rec.company_id:
+                raise ValidationError(_("Panel must belong to the same company as the price rule."))
 
 
 class LabPlateBatch(models.Model):
@@ -736,6 +782,7 @@ class LabTestRequest(models.Model):
             return self.env["lab.partner.catalog.rule"]
         return self.env["lab.partner.catalog.rule"].search(
             [
+                ("company_id", "=", self.company_id.id),
                 ("partner_id", "=", partner.id),
                 ("request_type", "=", self.request_type),
                 ("active", "=", True),
@@ -854,7 +901,11 @@ class LabTestRequestLine(models.Model):
             return
         today = fields.Date.today()
         for rec in self:
-            domain = [("partner_id", "=", partner.id), ("active", "=", True)]
+            domain = [
+                ("company_id", "=", request.company_id.id),
+                ("partner_id", "=", partner.id),
+                ("active", "=", True),
+            ]
             if rec.line_type == "service" and rec.service_id:
                 domain.append(("service_id", "=", rec.service_id.id))
             elif rec.line_type == "profile" and rec.profile_id:

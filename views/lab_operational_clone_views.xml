@@ -52,7 +52,7 @@
     </record>
 
     <record id="action_lab_department_queue_rule" model="ir.actions.act_window">
-        <field name="name">Department Queue Rules</field>
+        <field name="name">Queue Rules</field>
         <field name="res_model">lab.department.queue.rule</field>
         <field name="view_mode">list,form</field>
     </record>
@@ -115,7 +115,7 @@
     </record>
 
     <record id="action_lab_department_workbench_wizard" model="ir.actions.act_window">
-        <field name="name">Department Workbench</field>
+        <field name="name">Department Queue</field>
         <field name="res_model">lab.department.workbench.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
@@ -467,10 +467,10 @@
         </field>
     </record>
 
-    <menuitem id="menu_lab_department_workbench" name="Department Workbench" parent="menu_lab_ops_workbench" action="action_lab_department_workbench_wizard" sequence="2"/>
-    <menuitem id="menu_lab_workbench_rule_runs" name="Workbench Rule Runs" parent="menu_lab_ops_workbench" action="action_lab_department_workbench_rule_run" sequence="3"/>
+    <menuitem id="menu_lab_department_workbench" name="Department Queue" parent="menu_lab_ops_workbench" action="action_lab_department_workbench_wizard" sequence="2"/>
+    <menuitem id="menu_lab_workbench_rule_runs" name="Workbench Rule Runs" parent="menu_lab_ops_workbench" action="action_lab_department_workbench_rule_run" sequence="3" groups="base.group_no_one"/>
 
-    <menuitem id="menu_lab_department_queue_rule" name="Department Queue Rules" parent="menu_lab_config_workflow" action="action_lab_department_queue_rule" sequence="23"/>
+    <menuitem id="menu_lab_department_queue_rule" name="Queue Rules" parent="menu_lab_config_workflow" action="action_lab_department_queue_rule" sequence="23"/>
     <menuitem id="menu_lab_hl7_template" name="HL7 Templates" parent="menu_lab_config_integration" action="action_lab_hl7_template" sequence="24"/>
 
     <menuitem id="menu_lab_qc_trend_profile" name="QC Trend Profiles" parent="menu_lab_quality_qc" action="action_lab_qc_trend_profile" sequence="37"/>

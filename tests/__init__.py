@@ -12,3 +12,6 @@ from . import test_workstation_governance
 from . import test_binary_interpretation_rule
 from . import test_personnel_competency
 from . import test_training_authorization_template
+from . import test_menu_access_smoke
+from . import test_ai_interpretation_profile
+from . import test_release_gate_engine

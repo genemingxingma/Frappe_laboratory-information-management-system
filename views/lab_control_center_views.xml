@@ -4,77 +4,183 @@
         <field name="name">lab.control.center.wizard.form</field>
         <field name="model">lab.control.center.wizard</field>
         <field name="arch" type="xml">
-            <form string="Lab Control Center" create="0" edit="0" delete="0">
+            <form string="Lab Control Center" create="0" edit="0" delete="0" class="lab-control-center-form">
                 <sheet>
                     <field name="flow_html" widget="html" nolabel="1" readonly="1"/>
 
-                    <group string="Priority Alerts">
-                        <field name="alert_html" widget="html" nolabel="1" readonly="1"/>
-                    </group>
+                    <div class="lab-cc-command-strip" name="cc_command_strip">
+                        <div class="lab-cc-command-card lab-cc-command-card--wide">
+                            <div class="lab-cc-section-title">Today First</div>
+                            <div class="lab-cc-section-subtitle">Handle blockers and assigned work before opening detailed menus.</div>
+                            <field name="alert_html" widget="html" nolabel="1" readonly="1"/>
+                        </div>
+                        <div class="lab-cc-command-card">
+                            <div class="lab-cc-section-title">Primary Actions</div>
+                            <div class="lab-cc-action-grid lab-cc-action-grid--compact" name="cc_primary_actions">
+                                <button name="action_open_new_request" type="object" string="New Request" class="btn-primary lab-cc-action-btn"/>
+                                <button name="action_open_receive_sample_wizard" type="object" string="Receive Sample" class="lab-cc-action-btn"/>
+                                <button name="action_open_samples_to_verify" type="object" string="Verify Results" class="lab-cc-action-btn"/>
+                                <button name="action_open_release_blockers" type="object" string="Release Gates" class="lab-cc-action-btn"/>
+                                <button name="action_open_my_lab_activities" type="object" string="My Activities" class="lab-cc-action-btn"/>
+                            </div>
+                        </div>
+                    </div>
 
-                    <group string="Recommended By Workflow" col="3">
-                        <group string="Front Desk">
-                            <button name="action_open_new_request" type="object" string="New Test Request" class="btn-primary"/>
-                            <button name="action_open_requests_all" type="object" string="All Requests"/>
-                            <button name="action_open_requests_triage" type="object" string="Requests to Triage"/>
-                            <button name="action_open_requests_quote" type="object" string="Requests to Quote"/>
-                        </group>
-                        <group string="Testing &amp; Review">
-                            <button name="action_open_samples_all" type="object" string="Samples / Accessions"/>
-                            <button name="action_open_analysis_queue" type="object" string="Analysis Queue"/>
-                            <button name="action_open_worksheets" type="object" string="Worksheets"/>
-                            <button name="action_open_samples_to_verify" type="object" string="Results to Verify"/>
-                            <button name="action_open_manual_review" type="object" string="Manual Review Queue"/>
-                        </group>
-                        <group string="Governance">
-                            <button name="action_open_qc_runs" type="object" string="QC Runs"/>
-                            <button name="action_open_dispatch_unacked" type="object" string="Dispatch Follow-up"/>
-                            <button name="action_open_nonconformance" type="object" string="Nonconformance / CAPA"/>
-                            <button name="action_open_change_control" type="object" string="Change Control"/>
-                            <button name="action_open_risk_register" type="object" string="Risk Register"/>
-                            <button name="action_open_medical_waste" type="object" string="Medical Waste"/>
-                            <button name="action_open_task_board" type="object" string="Task Board"/>
-                        </group>
-                    </group>
+                    <notebook>
+                        <page string="My Desk">
+                            <field name="my_work_html" widget="html" nolabel="1" readonly="1"/>
+                            <group string="Role Actions" col="4">
+                                <group string="Reception Desk" invisible="not is_reception_user">
+                                    <button name="action_open_requests_triage" type="object" string="Requests to Triage"/>
+                                    <button name="action_open_preauthorizations" type="object" string="Preauthorizations"/>
+                                    <button name="action_open_receive_sample_wizard" type="object" string="Receive Sample"/>
+                                    <button name="action_open_my_lab_activities" type="object" string="My Activities"/>
+                                </group>
+                                <group string="Analyst Bench" invisible="not is_analyst_user">
+                                    <button name="action_open_received_samples" type="object" string="Received Samples"/>
+                                    <button name="action_open_worksheets" type="object" string="Worksheets"/>
+                                    <button name="action_open_runs" type="object" string="Instrument Runs"/>
+                                    <button name="action_open_manual_review" type="object" string="Manual Review Queue"/>
+                                </group>
+                                <group string="Reviewer Desk" invisible="not is_reviewer_user">
+                                    <button name="action_open_samples_to_verify" type="object" string="Results to Verify"/>
+                                    <button name="action_open_release_blockers" type="object" string="Release Gate Blockers"/>
+                                    <button name="action_open_manual_review" type="object" string="Manual Review Queue"/>
+                                    <button name="action_open_overdue_samples" type="object" string="Overdue Samples"/>
+                                    <button name="action_open_my_overdue_lab_activities" type="object" string="My Overdue Activities"/>
+                                </group>
+                                <group string="Quality Desk" invisible="not is_quality_user">
+                                    <button name="action_open_exceptions" type="object" string="Exception Hub"/>
+                                    <button name="action_open_qc_reject_recent" type="object" string="Recent QC Rejects"/>
+                                    <button name="action_open_change_ready" type="object" string="Changes Ready"/>
+                                    <button name="action_open_high_risks" type="object" string="High Risk Hotlist"/>
+                                </group>
+                                <group string="Manager Desk" invisible="not is_manager_user">
+                                    <button name="action_open_requests_all" type="object" string="All Requests"/>
+                                    <button name="action_open_samples_all" type="object" string="All Samples / Accessions"/>
+                                    <button name="action_open_exceptions" type="object" string="Exception Hub"/>
+                                    <button name="action_open_change_control" type="object" string="Change Control"/>
+                                    <button name="action_open_my_lab_activities" type="object" string="My Activities"/>
+                                </group>
+                                <group string="General Shortcuts" invisible="is_reception_user or is_analyst_user or is_reviewer_user or is_quality_user or is_manager_user">
+                                    <button name="action_open_my_lab_activities" type="object" string="My Activities"/>
+                                    <button name="action_open_requests_all" type="object" string="All Requests"/>
+                                    <button name="action_open_samples_all" type="object" string="All Samples / Accessions"/>
+                                    <button name="action_open_risk_register" type="object" string="Risk Register"/>
+                                </group>
+                            </group>
+                        </page>
 
-                    <group string="Operational Snapshot" col="4">
-                        <group string="Request">
-                            <field name="request_draft_count" readonly="1"/>
-                            <field name="request_triage_count" readonly="1"/>
-                            <field name="request_quote_count" readonly="1"/>
-                            <field name="request_approved_count" readonly="1"/>
-                        </group>
-                        <group string="Sample &amp; Review">
-                            <field name="sample_received_count" readonly="1"/>
-                            <field name="sample_in_progress_count" readonly="1"/>
-                            <field name="sample_to_verify_count" readonly="1"/>
-                            <field name="sample_overdue_count" readonly="1"/>
-                            <field name="analysis_manual_review_count" readonly="1"/>
-                        </group>
-                        <group string="Release &amp; Tasks">
-                            <field name="report_unacked_count" readonly="1"/>
-                            <field name="task_open_count" readonly="1"/>
-                            <field name="qc_reject_recent_count" readonly="1"/>
-                            <field name="nonconformance_open_count" readonly="1"/>
-                        </group>
-                        <group string="Governance">
-                            <field name="change_open_count" readonly="1"/>
-                            <field name="change_ready_count" readonly="1"/>
-                            <field name="risk_open_count" readonly="1"/>
-                            <field name="risk_high_count" readonly="1"/>
-                            <field name="waste_open_count" readonly="1"/>
-                            <field name="waste_overdue_count" readonly="1"/>
-                        </group>
-                    </group>
+                        <page string="Request to Report">
+                            <field name="workflow_html" widget="html" nolabel="1" readonly="1"/>
+                            <group string="Workflow Entry Points" col="4">
+                                <button name="action_open_new_request" type="object" string="New Test Request" class="btn-primary"/>
+                                <button name="action_open_requests_triage" type="object" string="Requests to Triage"/>
+                                <button name="action_open_receive_sample_wizard" type="object" string="Receive Sample"/>
+                                <button name="action_open_received_samples" type="object" string="Received Samples"/>
+                                <button name="action_open_worksheets" type="object" string="Worksheets"/>
+                                <button name="action_open_runs" type="object" string="Instrument Runs"/>
+                                <button name="action_open_samples_to_verify" type="object" string="Results to Verify"/>
+                                <button name="action_open_dispatch_unacked" type="object" string="Dispatch Follow-up"/>
+                            </group>
+                        </page>
 
-                    <group string="Role Guidance">
-                        <field name="guide_html" widget="html" nolabel="1" readonly="1"/>
-                    </group>
+                        <page string="Quality Gates">
+                            <group string="Release Blockers and Compliance" col="4">
+                                <button name="action_open_release_blockers" type="object" string="Release Gate Blockers"/>
+                                <button name="action_open_qc_runs" type="object" string="QC Runs"/>
+                                <button name="action_open_qc_reject_recent" type="object" string="Recent QC Rejects"/>
+                                <button name="action_open_exceptions" type="object" string="Exception Hub"/>
+                                <button name="action_open_nonconformance" type="object" string="Nonconformance / CAPA"/>
+                                <button name="action_open_change_control" type="object" string="Change Control"/>
+                                <button name="action_open_change_ready" type="object" string="Changes Ready"/>
+                                <button name="action_open_risk_register" type="object" string="Risk Register"/>
+                                <button name="action_open_high_risks" type="object" string="High Risk Hotlist"/>
+                                <button name="action_open_medical_waste" type="object" string="Medical Waste"/>
+                                <button name="action_open_overdue_waste" type="object" string="Overdue Waste"/>
+                                <button name="action_open_referrals" type="object" string="Referral Lifecycle"/>
+                            </group>
+                            <group string="Snapshot" col="4">
+                                <group string="Release Blockers">
+                                    <field name="sample_overdue_count" readonly="1"/>
+                                    <field name="sample_to_verify_count" readonly="1"/>
+                                    <field name="release_gate_blocker_count" readonly="1"/>
+                                    <field name="analysis_manual_review_count" readonly="1"/>
+                                    <field name="report_unacked_count" readonly="1"/>
+                                </group>
+                                <group string="Quality">
+                                    <field name="qc_reject_recent_count" readonly="1"/>
+                                    <field name="exception_open_count" readonly="1"/>
+                                    <field name="nonconformance_open_count" readonly="1"/>
+                                    <field name="task_open_count" readonly="1"/>
+                                </group>
+                                <group string="Governance">
+                                    <field name="change_open_count" readonly="1"/>
+                                    <field name="change_ready_count" readonly="1"/>
+                                    <field name="risk_open_count" readonly="1"/>
+                                    <field name="risk_high_count" readonly="1"/>
+                                </group>
+                                <group string="External &amp; Waste">
+                                    <field name="referral_followup_count" readonly="1"/>
+                                    <field name="preauthorization_pending_count" readonly="1"/>
+                                    <field name="waste_open_count" readonly="1"/>
+                                    <field name="waste_overdue_count" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
 
-                    <group invisible="1">
+                        <page string="Guidance">
+                            <field name="guide_html" widget="html" nolabel="1" readonly="1"/>
+                        </page>
+
+                        <page string="Manager Snapshot" groups="laboratory_management.group_lab_manager">
+                            <group string="Operational Snapshot" col="4">
+                                <group string="Requests">
+                                    <field name="request_draft_count" readonly="1"/>
+                                    <field name="request_triage_count" readonly="1"/>
+                                    <field name="request_quote_count" readonly="1"/>
+                                    <field name="request_approved_count" readonly="1"/>
+                                </group>
+                                <group string="Samples">
+                                    <field name="sample_received_count" readonly="1"/>
+                                    <field name="sample_in_progress_count" readonly="1"/>
+                                    <field name="sample_to_verify_count" readonly="1"/>
+                                    <field name="sample_overdue_count" readonly="1"/>
+                                </group>
+                                <group string="Bench &amp; Review">
+                                    <field name="analysis_manual_review_count" readonly="1"/>
+                                    <field name="run_open_count" readonly="1"/>
+                                    <field name="report_unacked_count" readonly="1"/>
+                                    <field name="task_open_count" readonly="1"/>
+                                </group>
+                                <group string="Governance">
+                                    <field name="exception_open_count" readonly="1"/>
+                                    <field name="change_open_count" readonly="1"/>
+                                    <field name="risk_open_count" readonly="1"/>
+                                    <field name="waste_open_count" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+
+                    <group invisible="1" name="cc_hidden_support_fields">
                         <group>
-                            <field name="analysis_manual_review_count" readonly="1"/>
-                            <field name="task_open_count" readonly="1"/>
+                            <field name="exception_open_count" readonly="1"/>
+                            <field name="run_open_count" readonly="1"/>
+                            <field name="referral_followup_count" readonly="1"/>
+                            <field name="preauthorization_pending_count" readonly="1"/>
+                            <field name="my_activity_count" readonly="1"/>
+                            <field name="my_activity_overdue_count" readonly="1"/>
+                            <field name="release_gate_blocker_count" readonly="1"/>
+                            <field name="is_reception_user" readonly="1"/>
+                            <field name="is_analyst_user" readonly="1"/>
+                            <field name="is_reviewer_user" readonly="1"/>
+                            <field name="is_quality_user" readonly="1"/>
+                            <field name="is_manager_user" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="change_open_count" readonly="1"/>
+                            <field name="waste_overdue_count" readonly="1"/>
                         </group>
                     </group>
                 </sheet>
@@ -90,7 +196,7 @@
     </record>
 
     <record id="menu_laboratory_root" model="ir.ui.menu">
-        <field name="action" ref="action_lab_control_center_wizard"/>
+        <field name="action" eval="False"/>
     </record>
 
     <menuitem

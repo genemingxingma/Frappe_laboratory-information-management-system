@@ -7,6 +7,7 @@
             <list>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="company_id"/>
                 <field name="method"/>
                 <field name="vendor"/>
                 <field name="manufacturer"/>
@@ -26,6 +27,7 @@
                         <group>
                             <field name="name"/>
                             <field name="code"/>
+                            <field name="company_id"/>
                             <field name="method"/>
                             <field name="active"/>
                         </group>
@@ -52,6 +54,7 @@
         <field name="arch" type="xml">
             <list decoration-danger="is_expired">
                 <field name="name"/>
+                <field name="company_id"/>
                 <field name="reagent_scope"/>
                 <field name="service_id"/>
                 <field name="assay_kit_id"/>
@@ -98,6 +101,7 @@
                     <group>
                         <group>
                             <field name="name"/>
+                            <field name="company_id"/>
                             <field name="reagent_scope"/>
                             <field name="service_id" invisible="reagent_scope != 'single'" required="reagent_scope == 'single'"/>
                             <field name="assay_kit_id" invisible="reagent_scope != 'panel'" required="reagent_scope == 'panel'"/>
@@ -121,6 +125,7 @@
                             <field name="usage_line_ids" readonly="1">
                                 <list>
                                     <field name="usage_time"/>
+                                    <field name="company_id"/>
                                     <field name="sample_id"/>
                                     <field name="analysis_id"/>
                                     <field name="quantity"/>
@@ -145,6 +150,7 @@
             <list>
                 <field name="usage_time"/>
                 <field name="reagent_lot_id"/>
+                <field name="company_id"/>
                 <field name="sample_id"/>
                 <field name="analysis_id"/>
                 <field name="quantity"/>

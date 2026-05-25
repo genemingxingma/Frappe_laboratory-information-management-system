@@ -18,6 +18,7 @@
                 <field name="amount_total"/>
                 <field name="sample_count"/>
                 <field name="interface_job_count"/>
+                <field name="company_id"/>
                 <field name="state"/>
             </list>
         </field>
@@ -94,6 +95,7 @@
                         <group>
                             <field name="name" readonly="1"/>
                             <field name="request_type"/>
+                            <field name="company_id"/>
                             <field name="requester_partner_id"/>
                             <field name="client_partner_id" invisible="request_type != 'institution'"/>
                             <field name="priority"/>

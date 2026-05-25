@@ -107,12 +107,28 @@ class LabProtocolAdapter(models.AbstractModel):
             if svc:
                 lines.append({"service_code": svc, "qty": 1})
 
+        results_by_service = {}
         for obx in obx_list:
             svc = self._hl7_component(obx[3], 0) if len(obx) > 3 else ""
+            component_code = self._hl7_component(obx[3], 1) if len(obx) > 3 else ""
             val = obx[5] if len(obx) > 5 else ""
             note = obx[8] if len(obx) > 8 else ""
-            if svc:
-                results.append({"service_code": svc, "result": val, "note": note})
+            if not svc:
+                continue
+            row = results_by_service.setdefault(
+                svc,
+                {"service_code": svc, "result": "", "note": "", "components": []},
+            )
+            if component_code and component_code != svc:
+                row["components"].append({"code": component_code, "value": val, "note": note})
+                if not row.get("result"):
+                    row["result"] = val
+                if note and not row.get("note"):
+                    row["note"] = note
+            else:
+                row["result"] = val
+                row["note"] = note
+        results = list(results_by_service.values())
 
         if mapped_type == "order":
             payload = {
@@ -161,11 +177,24 @@ class LabProtocolAdapter(models.AbstractModel):
         pid = "PID|||%s||%s" % (payload.get("sample") or "", payload.get("patient_name") or "Unknown^Patient")
         obr = "OBR|1|%s|%s|LAB^RESULT" % (payload.get("accession") or "", payload.get("accession") or "")
         segments = [msh, pid, obr]
-        for idx, row in enumerate(payload.get("results") or [], start=1):
+        obx_index = 1
+        for row in payload.get("results") or []:
             code = row.get("service_code") or "TEST"
-            val = row.get("result") or ""
             flag = row.get("flag") or ""
-            segments.append("OBX|%s|ST|%s^%s||%s|||%s" % (idx, code, code, val, flag))
+            components = row.get("components") or []
+            if components:
+                for component in components:
+                    component_code = component.get("code") or component.get("component_code") or "RESULT"
+                    val = component.get("value") or component.get("display_value") or component.get("raw_value") or ""
+                    segments.append(
+                        "OBX|%s|ST|%s^%s||%s|||%s"
+                        % (obx_index, code, component_code, val, flag)
+                    )
+                    obx_index += 1
+                continue
+            val = row.get("result") or ""
+            segments.append("OBX|%s|ST|%s^%s||%s|||%s" % (obx_index, code, code, val, flag))
+            obx_index += 1
         return "\r".join(segments) + "\r"
 
     def validate_fhir_profile(self, data):
@@ -214,7 +243,13 @@ class LabProtocolAdapter(models.AbstractModel):
             if resource_type == "Observation":
                 code = (((data.get("code") or {}).get("coding") or [{}])[0]).get("code")
                 value = data.get("valueString") or data.get("valueQuantity", {}).get("value")
-                results.append({"service_code": code, "result": str(value or ""), "note": ""})
+                components = []
+                for component in data.get("component", []):
+                    component_code = (((component.get("code") or {}).get("coding") or [{}])[0]).get("code")
+                    component_value = component.get("valueString") or component.get("valueQuantity", {}).get("value")
+                    if component_code:
+                        components.append({"code": component_code, "value": str(component_value or "")})
+                results.append({"service_code": code, "result": str(value or ""), "note": "", "components": components})
             else:
                 for item in data.get("result", []):
                     code = (((item.get("code") or {}).get("coding") or [{}])[0]).get("code")
@@ -254,6 +289,17 @@ class LabProtocolAdapter(models.AbstractModel):
             }
         observations = []
         for idx, row in enumerate(payload.get("results") or [], start=1):
+            components = []
+            for component in row.get("components") or []:
+                component_code = component.get("code") or component.get("component_code")
+                if not component_code:
+                    continue
+                components.append(
+                    {
+                        "code": {"coding": [{"system": "urn:imytest:lab:result-component", "code": component_code}]},
+                        "valueString": str(component.get("value") or component.get("display_value") or component.get("raw_value") or ""),
+                    }
+                )
             observations.append(
                 {
                     "resourceType": "Observation",
@@ -261,6 +307,7 @@ class LabProtocolAdapter(models.AbstractModel):
                     "status": "final",
                     "code": {"coding": [{"system": "urn:imytest:lab:service", "code": row.get("service_code") or "LAB"}]},
                     "valueString": str(row.get("result") or ""),
+                    "component": components,
                 }
             )
         return {

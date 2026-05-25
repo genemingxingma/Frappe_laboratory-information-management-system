@@ -424,6 +424,28 @@ class LaboratoryPortal(CustomerPortal):
             search_domain.append(("report_date", "<=", date_to))
         return search_domain
 
+    def _apply_request_search_domain(self, domain, q=None, date_from=None, date_to=None):
+        search_domain = list(domain)
+        if q:
+            term = q.strip()
+            if term:
+                search_domain += [
+                    "|",
+                    "|",
+                    "|",
+                    "|",
+                    ("name", "ilike", term),
+                    ("patient_name", "ilike", term),
+                    ("patient_identifier", "ilike", term),
+                    ("patient_phone", "ilike", term),
+                    ("patient_id.name", "ilike", term),
+                ]
+        if date_from:
+            search_domain.append(("create_date", ">=", date_from))
+        if date_to:
+            search_domain.append(("create_date", "<=", date_to))
+        return search_domain
+
     def _prepare_lab_dashboard_values(self):
         partner = self._current_commercial_partner()
         sample_obj = request.env["lab.sample"].sudo()
@@ -499,6 +521,140 @@ class LaboratoryPortal(CustomerPortal):
         domain = [("id", "=", invoice_id)] + self._request_invoice_domain_for_current_user()
         return request.env["lab.request.invoice"].sudo().search(domain, limit=1) or None
 
+    def _portal_guidance_payload(self, *, title, message, variant="info", action_label=False, action_url=False, secondary_label=False, secondary_url=False):
+        return {
+            "title": title,
+            "message": message,
+            "variant": variant,
+            "action_label": action_label,
+            "action_url": action_url,
+            "secondary_label": secondary_label,
+            "secondary_url": secondary_url,
+        }
+
+    def _portal_request_guidance(self, test_request):
+        if test_request.state == "draft":
+            return self._portal_guidance_payload(
+                title=_("Draft request"),
+                message=_("This request has been saved but not submitted yet. Submit it when the patient, specimen, test items, and attachments are ready."),
+                variant="warning",
+            )
+        if test_request.state == "submitted":
+            return self._portal_guidance_payload(
+                title=_("Submitted to laboratory"),
+                message=_("The laboratory reception team will review the request, confirm required information, and start triage."),
+            )
+        if test_request.state == "triage":
+            return self._portal_guidance_payload(
+                title=_("Under triage review"),
+                message=_("The laboratory is checking request completeness, specimen requirements, service scope, and billing conditions."),
+            )
+        if test_request.state == "quoted":
+            return self._portal_guidance_payload(
+                title=_("Quotation prepared"),
+                message=_("A quotation has been prepared. Please follow the institution agreement or laboratory instructions before testing starts."),
+                variant="warning",
+                action_label=_("Review invoices"),
+                action_url="/my/lab/invoices",
+            )
+        if test_request.state == "approved":
+            return self._portal_guidance_payload(
+                title=_("Approved for processing"),
+                message=_("The request is approved. Laboratory staff will accession specimens and create sample records."),
+            )
+        if test_request.state == "in_progress":
+            return self._portal_guidance_payload(
+                title=_("Testing in progress"),
+                message=_("Generated samples are being processed. Open sample records to track laboratory status and report availability."),
+                action_label=_("Track samples"),
+                action_url="#generated_samples" if test_request.sample_ids else "/my/lab/samples?filterby=active",
+            )
+        if test_request.state == "completed":
+            return self._portal_guidance_payload(
+                title=_("Request completed"),
+                message=_("The request workflow is completed. Released reports can be opened in H5 mode or downloaded as PDF."),
+                variant="success",
+                action_label=_("View reports"),
+                action_url="/my/lab/samples?filterby=reported",
+            )
+        if test_request.state == "rejected":
+            return self._portal_guidance_payload(
+                title=_("Request rejected"),
+                message=test_request.rejection_reason or _("This request was rejected. Contact the laboratory if a corrected request is needed."),
+                variant="danger",
+            )
+        if test_request.state == "cancelled":
+            return self._portal_guidance_payload(
+                title=_("Request cancelled"),
+                message=test_request.cancel_reason or _("This request was cancelled. Create a new request if testing is still required."),
+                variant="danger",
+                action_label=_("Start new request"),
+                action_url="/my/lab/requests/new",
+            )
+        return self._portal_guidance_payload(
+            title=_("Request status"),
+            message=_("Track the request lifecycle and contact the laboratory if additional information is required."),
+        )
+
+    def _portal_sample_guidance(self, sample):
+        if sample.report_publication_state == "withdrawn":
+            return self._portal_guidance_payload(
+                title=_("Report withdrawn"),
+                message=sample.report_withdrawn_reason or _("This report is withdrawn and currently unavailable for external access."),
+                variant="danger",
+            )
+        if sample.state == "draft":
+            return self._portal_guidance_payload(
+                title=_("Sample registered"),
+                message=_("The sample record has been created and is waiting for formal receipt or accession confirmation."),
+            )
+        if sample.state == "received":
+            return self._portal_guidance_payload(
+                title=_("Sample received"),
+                message=_("The laboratory has received the sample. Analysis will start according to the configured workflow and priority."),
+            )
+        if sample.state == "in_progress":
+            return self._portal_guidance_payload(
+                title=_("Analysis in progress"),
+                message=_("Testing is in progress. Results are not final until laboratory verification and report release are completed."),
+            )
+        if sample.state == "to_verify":
+            return self._portal_guidance_payload(
+                title=_("Awaiting verification"),
+                message=_("Analytical work is complete and the laboratory is reviewing results, quality checks, and release requirements."),
+                variant="warning",
+            )
+        if sample.state == "verified":
+            return self._portal_guidance_payload(
+                title=_("Results verified"),
+                message=_("Results have been verified. The report can be viewed if it has been published for portal access."),
+                variant="success",
+                action_label=_("View H5 report"),
+                action_url="/my/lab/samples/%s/report/h5" % sample.id,
+                secondary_label=_("Download PDF"),
+                secondary_url="/my/lab/samples/%s/report/pdf" % sample.id,
+            )
+        if sample.state == "reported":
+            return self._portal_guidance_payload(
+                title=_("Report released"),
+                message=_("The final report is available. You can read the H5 report online or download the PDF report."),
+                variant="success",
+                action_label=_("Read H5 report"),
+                action_url="/my/lab/samples/%s/report/h5" % sample.id,
+                secondary_label=_("Download PDF"),
+                secondary_url="/my/lab/samples/%s/report/pdf" % sample.id,
+            )
+        if sample.state == "cancel":
+            return self._portal_guidance_payload(
+                title=_("Sample cancelled"),
+                message=_("This sample has been cancelled and no released report is available."),
+                variant="danger",
+            )
+        return self._portal_guidance_payload(
+            title=_("Sample status"),
+            message=_("Track the sample lifecycle and report publication status from this page."),
+        )
+
     @http.route(["/my/lab/samples", "/my/lab/samples/page/<int:page>"], type="http", auth="user", website=True)
     def portal_my_samples(self, page=1, sortby="date", filterby="all", q=None, date_from=None, date_to=None, **kwargs):
         domain, filterby = self._apply_filter_domain(self._sample_domain_for_current_user(), self._sample_filter_options(), filterby)
@@ -544,7 +700,13 @@ class LaboratoryPortal(CustomerPortal):
             return request.redirect("/my")
 
         values = self._prepare_portal_layout_values()
-        values.update({"record": sample, "page_name": "lab_samples"})
+        values.update(
+            {
+                "record": sample,
+                "page_name": "lab_samples",
+                "portal_sample_guidance": self._portal_sample_guidance(sample),
+            }
+        )
         return request.render("laboratory_management.portal_my_lab_sample_detail", values)
 
     @http.route("/my/lab/samples/<int:sample_id>/report", type="http", auth="user", website=True)
@@ -564,7 +726,14 @@ class LaboratoryPortal(CustomerPortal):
             dispatch.action_mark_viewed()
 
         values = self._prepare_portal_layout_values()
-        values.update({"record": sample, "page_name": "lab_samples", "dispatch": dispatch})
+        values.update(
+            {
+                "record": sample,
+                "page_name": "lab_samples",
+                "dispatch": dispatch,
+                "portal_sample_guidance": self._portal_sample_guidance(sample),
+            }
+        )
         return request.render("laboratory_management.portal_my_lab_sample_report_h5", values)
 
     @http.route("/my/lab/samples/<int:sample_id>/report/pdf", type="http", auth="user", website=True)
@@ -668,8 +837,9 @@ class LaboratoryPortal(CustomerPortal):
         return request.redirect("/my/lab/samples/%s/report/h5" % sample_id)
 
     @http.route(["/my/lab/requests", "/my/lab/requests/page/<int:page>"], type="http", auth="user", website=True)
-    def portal_my_test_requests(self, page=1, sortby="date", filterby="all", **kwargs):
+    def portal_my_test_requests(self, page=1, sortby="date", filterby="all", q=None, date_from=None, date_to=None, **kwargs):
         domain, filterby = self._apply_filter_domain(self._request_domain_for_current_user(), self._request_filter_options(), filterby)
+        domain = self._apply_request_search_domain(domain, q=q, date_from=date_from, date_to=date_to)
         sortings = {
             "date": {"label": _("Newest"), "order": "id desc"},
             "name": {"label": _("Request No."), "order": "name asc"},
@@ -683,7 +853,7 @@ class LaboratoryPortal(CustomerPortal):
             sortby=sortby,
             url="/my/lab/requests",
             page=page,
-            url_args={"filterby": filterby},
+            url_args={"filterby": filterby, "q": q or "", "date_from": date_from or "", "date_to": date_to or ""},
         )
 
         values = self._prepare_portal_layout_values()
@@ -697,6 +867,9 @@ class LaboratoryPortal(CustomerPortal):
                 "sortby": sortby,
                 "filters": self._request_filter_options(),
                 "filterby": filterby,
+                "q": q or "",
+                "date_from": date_from or "",
+                "date_to": date_to or "",
             }
         )
         return request.render("laboratory_management.portal_my_lab_test_requests", values)
@@ -1066,6 +1239,7 @@ class LaboratoryPortal(CustomerPortal):
                 "record": test_request,
                 "page_name": "lab_test_requests",
                 "request_attachments": attachment_records,
+                "portal_request_guidance": self._portal_request_guidance(test_request),
             }
         )
         return request.render("laboratory_management.portal_my_lab_test_request_detail", values)

@@ -1,0 +1,21 @@
+# Development-only files that should not be copied into a deployed Odoo addon.
+.git/
+.gitignore
+.remote_server.env
+.remote_server.env.example
+
+# Local caches and generated artifacts.
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.pid
+*.tar.gz
+tmp_*
+
+# Repository documentation, scripts, and test tooling are kept in Git but are not
+# required at runtime by Odoo.
+artifacts/
+docs/
+scripts/
+tests/

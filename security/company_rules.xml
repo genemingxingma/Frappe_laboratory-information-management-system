@@ -1,173 +1,209 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="rule_lab_service_company_scope" model="ir.rule">
         <field name="name">Lab Service Company Scope</field>
         <field name="model_id" ref="model_lab_service"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 
     <record id="rule_lab_profile_company_scope" model="ir.rule">
         <field name="name">Lab Profile Company Scope</field>
         <field name="model_id" ref="model_lab_profile"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 
     <record id="rule_lab_report_template_company_scope" model="ir.rule">
         <field name="name">Lab Report Template Company Scope</field>
         <field name="model_id" ref="model_lab_report_template"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_report_email_template_company_scope" model="ir.rule">
         <field name="name">Lab Report Email Template Company Scope</field>
         <field name="model_id" ref="model_lab_report_email_template"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_result_unit_company_scope" model="ir.rule">
         <field name="name">Lab Result Unit Company Scope</field>
         <field name="model_id" ref="model_lab_result_unit"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 
     <record id="rule_lab_test_request_company_scope" model="ir.rule">
         <field name="name">Lab Test Request Company Scope</field>
         <field name="model_id" ref="model_lab_test_request"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_test_request_line_company_scope" model="ir.rule">
         <field name="name">Lab Test Request Line Company Scope</field>
         <field name="model_id" ref="model_lab_test_request_line"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_test_request_timeline_company_scope" model="ir.rule">
         <field name="name">Lab Test Request Timeline Company Scope</field>
         <field name="model_id" ref="model_lab_test_request_timeline"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_test_request_quote_revision_company_scope" model="ir.rule">
         <field name="name">Lab Test Request Quote Revision Company Scope</field>
         <field name="model_id" ref="model_lab_test_request_quote_revision"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 
     <record id="rule_lab_sample_company_scope" model="ir.rule">
         <field name="name">Lab Sample Company Scope</field>
         <field name="model_id" ref="model_lab_sample"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_sample_analysis_company_scope" model="ir.rule">
         <field name="name">Lab Sample Analysis Company Scope</field>
         <field name="model_id" ref="model_lab_sample_analysis"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_result_component_template_company_scope" model="ir.rule">
+        <field name="name">Lab Result Component Template Company Scope</field>
+        <field name="model_id" ref="model_lab_result_component_template"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sample_analysis_result_line_company_scope" model="ir.rule">
+        <field name="name">Lab Sample Analysis Result Line Company Scope</field>
+        <field name="model_id" ref="model_lab_sample_analysis_result_line"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 
     <record id="rule_lab_report_dispatch_company_scope" model="ir.rule">
         <field name="name">Lab Report Dispatch Company Scope</field>
         <field name="model_id" ref="model_lab_report_dispatch"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_report_dispatch_log_company_scope" model="ir.rule">
         <field name="name">Lab Report Dispatch Log Company Scope</field>
         <field name="model_id" ref="model_lab_report_dispatch_log"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_report_ack_signature_company_scope" model="ir.rule">
         <field name="name">Lab Report Ack Signature Company Scope</field>
         <field name="model_id" ref="model_lab_report_ack_signature"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 
     <record id="rule_lab_request_invoice_company_scope" model="ir.rule">
         <field name="name">Lab Request Invoice Company Scope</field>
         <field name="model_id" ref="model_lab_request_invoice"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_request_invoice_line_company_scope" model="ir.rule">
         <field name="name">Lab Request Invoice Line Company Scope</field>
         <field name="model_id" ref="model_lab_request_invoice_line"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_request_payment_company_scope" model="ir.rule">
         <field name="name">Lab Request Payment Company Scope</field>
         <field name="model_id" ref="model_lab_request_payment"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_request_refund_company_scope" model="ir.rule">
         <field name="name">Lab Request Refund Company Scope</field>
         <field name="model_id" ref="model_lab_request_refund"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_billing_reconciliation_company_scope" model="ir.rule">
         <field name="name">Lab Billing Reconciliation Company Scope</field>
         <field name="model_id" ref="model_lab_billing_reconciliation"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_billing_reconciliation_line_company_scope" model="ir.rule">
         <field name="name">Lab Billing Reconciliation Line Company Scope</field>
         <field name="model_id" ref="model_lab_billing_reconciliation_line"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 
     <record id="rule_lab_physician_department_company_scope" model="ir.rule">
         <field name="name">Lab Physician Department Company Scope</field>
         <field name="model_id" ref="model_lab_physician_department"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_dynamic_form_company_scope" model="ir.rule">
         <field name="name">Lab Dynamic Form Company Scope</field>
         <field name="model_id" ref="model_lab_dynamic_form"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_dynamic_form_field_company_scope" model="ir.rule">
         <field name="name">Lab Dynamic Form Field Company Scope</field>
         <field name="model_id" ref="model_lab_dynamic_form_field"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('form_id.company_id', '=', False), ('form_id.company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('form_id.company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_service_dynamic_form_rel_company_scope" model="ir.rule">
         <field name="name">Lab Service Dynamic Form Rel Company Scope</field>
         <field name="model_id" ref="model_lab_service_dynamic_form_rel"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_profile_dynamic_form_rel_company_scope" model="ir.rule">
         <field name="name">Lab Profile Dynamic Form Rel Company Scope</field>
         <field name="model_id" ref="model_lab_profile_dynamic_form_rel"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_request_dynamic_form_response_company_scope" model="ir.rule">
         <field name="name">Lab Request Dynamic Form Response Company Scope</field>
         <field name="model_id" ref="model_lab_request_dynamic_form_response"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('request_id.company_id', '=', False), ('request_id.company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('request_id.company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_request_dynamic_form_response_line_company_scope" model="ir.rule">
         <field name="name">Lab Request Dynamic Form Response Line Company Scope</field>
         <field name="model_id" ref="model_lab_request_dynamic_form_response_line"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('response_id.request_id.company_id', '=', False), ('response_id.request_id.company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('response_id.request_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sanitation_agent_lot_company_scope" model="ir.rule">
+        <field name="name">Lab Sanitation Agent Lot Company Scope</field>
+        <field name="model_id" ref="model_lab_sanitation_agent_lot"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sanitation_area_company_scope" model="ir.rule">
+        <field name="name">Lab Sanitation Area Company Scope</field>
+        <field name="model_id" ref="model_lab_sanitation_area"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sanitation_plan_company_scope" model="ir.rule">
+        <field name="name">Lab Sanitation Plan Company Scope</field>
+        <field name="model_id" ref="model_lab_sanitation_plan"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sanitation_log_company_scope" model="ir.rule">
+        <field name="name">Lab Sanitation Log Company Scope</field>
+        <field name="model_id" ref="model_lab_sanitation_log"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_sample_portal_company_scope" model="ir.rule">
         <field name="name">Portal Lab Sample Company Scope</field>
@@ -178,6 +214,12 @@
     <record id="rule_lab_analysis_portal_company_scope" model="ir.rule">
         <field name="name">Portal Lab Analysis Company Scope</field>
         <field name="model_id" ref="model_lab_sample_analysis"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_analysis_result_line_portal_company_scope" model="ir.rule">
+        <field name="name">Portal Lab Analysis Result Line Company Scope</field>
+        <field name="model_id" ref="model_lab_sample_analysis_result_line"/>
         <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
@@ -239,60 +281,295 @@
         <field name="name">Lab Pathology Case Company Scope</field>
         <field name="model_id" ref="model_lab_pathology_case"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_pathology_specimen_company_scope" model="ir.rule">
         <field name="name">Lab Pathology Specimen Company Scope</field>
         <field name="model_id" ref="model_lab_pathology_specimen"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_pathology_slide_company_scope" model="ir.rule">
         <field name="name">Lab Pathology Slide Company Scope</field>
         <field name="model_id" ref="model_lab_pathology_slide"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_pathology_image_company_scope" model="ir.rule">
         <field name="name">Lab Pathology Image Company Scope</field>
         <field name="model_id" ref="model_lab_pathology_image"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_plate_batch_company_scope" model="ir.rule">
         <field name="name">Lab Plate Batch Company Scope</field>
         <field name="model_id" ref="model_lab_plate_batch"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_plate_batch_line_company_scope" model="ir.rule">
         <field name="name">Lab Plate Batch Line Company Scope</field>
         <field name="model_id" ref="model_lab_plate_batch_line"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_referral_lab_company_scope" model="ir.rule">
         <field name="name">Lab Referral Lab Company Scope</field>
         <field name="model_id" ref="model_lab_referral_lab"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_referral_order_company_scope" model="ir.rule">
         <field name="name">Lab Referral Order Company Scope</field>
         <field name="model_id" ref="model_lab_referral_order"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_referral_order_line_company_scope" model="ir.rule">
         <field name="name">Lab Referral Order Line Company Scope</field>
         <field name="model_id" ref="model_lab_referral_order_line"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_lab_change_control_company_scope" model="ir.rule">
         <field name="name">Lab Change Control Company Scope</field>
         <field name="model_id" ref="model_lab_change_control"/>
         <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sanitation_area_company_scope" model="ir.rule">
+        <field name="name">Lab Sanitation Area Company Scope</field>
+        <field name="model_id" ref="model_lab_sanitation_area"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sanitation_plan_company_scope" model="ir.rule">
+        <field name="name">Lab Sanitation Plan Company Scope</field>
+        <field name="model_id" ref="model_lab_sanitation_plan"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sanitation_log_company_scope" model="ir.rule">
+        <field name="name">Lab Sanitation Log Company Scope</field>
+        <field name="model_id" ref="model_lab_sanitation_log"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_patient_company_scope" model="ir.rule">
+        <field name="name">Lab Patient Company Scope</field>
+        <field name="model_id" ref="model_lab_patient"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_physician_company_scope" model="ir.rule">
+        <field name="name">Lab Physician Company Scope</field>
+        <field name="model_id" ref="model_lab_physician"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_profile_line_company_scope" model="ir.rule">
+        <field name="name">Lab Profile Line Company Scope</field>
+        <field name="model_id" ref="model_lab_profile_line"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_department_type_company_scope" model="ir.rule">
+        <field name="name">Lab Department Type Company Scope</field>
+        <field name="model_id" ref="model_lab_department_type"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sample_type_company_scope" model="ir.rule">
+        <field name="name">Lab Sample Type Company Scope</field>
+        <field name="model_id" ref="model_lab_sample_type"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_priority_type_company_scope" model="ir.rule">
+        <field name="name">Lab Priority Type Company Scope</field>
+        <field name="model_id" ref="model_lab_priority_type"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_request_type_company_scope" model="ir.rule">
+        <field name="name">Lab Request Type Company Scope</field>
+        <field name="model_id" ref="model_lab_request_type"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_risk_type_company_scope" model="ir.rule">
+        <field name="name">Lab Risk Type Company Scope</field>
+        <field name="model_id" ref="model_lab_risk_type"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_waste_type_company_scope" model="ir.rule">
+        <field name="name">Lab Waste Type Company Scope</field>
+        <field name="model_id" ref="model_lab_waste_type"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_waste_treatment_method_company_scope" model="ir.rule">
+        <field name="name">Lab Waste Treatment Method Company Scope</field>
+        <field name="model_id" ref="model_lab_waste_treatment_method"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_calibration_type_company_scope" model="ir.rule">
+        <field name="name">Lab Calibration Type Company Scope</field>
+        <field name="model_id" ref="model_lab_calibration_type"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sanitation_area_type_company_scope" model="ir.rule">
+        <field name="name">Lab Sanitation Area Type Company Scope</field>
+        <field name="model_id" ref="model_lab_sanitation_area_type"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sanitation_type_company_scope" model="ir.rule">
+        <field name="name">Lab Sanitation Type Company Scope</field>
+        <field name="model_id" ref="model_lab_sanitation_type"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_ai_interpretation_profile_company_scope" model="ir.rule">
+        <field name="name">Lab AI Interpretation Profile Company Scope</field>
+        <field name="model_id" ref="model_lab_ai_interpretation_profile"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_governance_evidence_company_scope" model="ir.rule">
+        <field name="name">Lab Governance Evidence Company Scope</field>
+        <field name="model_id" ref="model_lab_governance_evidence"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_instrument_company_scope" model="ir.rule">
+        <field name="name">Lab Instrument Company Scope</field>
+        <field name="model_id" ref="model_lab_instrument"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_instrument_calibration_company_scope" model="ir.rule">
+        <field name="name">Lab Instrument Calibration Company Scope</field>
+        <field name="model_id" ref="model_lab_instrument_calibration"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_instrument_run_company_scope" model="ir.rule">
+        <field name="name">Lab Instrument Run Company Scope</field>
+        <field name="model_id" ref="model_lab_instrument_run"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_instrument_run_line_company_scope" model="ir.rule">
+        <field name="name">Lab Instrument Run Line Company Scope</field>
+        <field name="model_id" ref="model_lab_instrument_run_line"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_interface_endpoint_company_scope" model="ir.rule">
+        <field name="name">Lab Interface Endpoint Company Scope</field>
+        <field name="model_id" ref="model_lab_interface_endpoint"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_medical_waste_batch_company_scope" model="ir.rule">
+        <field name="name">Lab Medical Waste Batch Company Scope</field>
+        <field name="model_id" ref="model_lab_medical_waste_batch"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_operation_exception_company_scope" model="ir.rule">
+        <field name="name">Lab Operation Exception Company Scope</field>
+        <field name="model_id" ref="model_lab_operation_exception"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_partner_catalog_rule_company_scope" model="ir.rule">
+        <field name="name">Lab Partner Catalog Rule Company Scope</field>
+        <field name="model_id" ref="model_lab_partner_catalog_rule"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_pathology_synoptic_template_company_scope" model="ir.rule">
+        <field name="name">Lab Pathology Synoptic Template Company Scope</field>
+        <field name="model_id" ref="model_lab_pathology_synoptic_template"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_release_blocker_company_scope" model="ir.rule">
+        <field name="name">Lab Release Blocker Company Scope</field>
+        <field name="model_id" ref="model_lab_release_blocker"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_request_partner_price_company_scope" model="ir.rule">
+        <field name="name">Lab Request Partner Price Company Scope</field>
+        <field name="model_id" ref="model_lab_request_partner_price"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_risk_register_company_scope" model="ir.rule">
+        <field name="name">Lab Risk Register Company Scope</field>
+        <field name="model_id" ref="model_lab_risk_register"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sample_amendment_company_scope" model="ir.rule">
+        <field name="name">Lab Sample Amendment Company Scope</field>
+        <field name="model_id" ref="model_lab_sample_amendment"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sample_custody_company_scope" model="ir.rule">
+        <field name="name">Lab Sample Custody Company Scope</field>
+        <field name="model_id" ref="model_lab_sample_custody"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sample_signoff_company_scope" model="ir.rule">
+        <field name="name">Lab Sample Signoff Company Scope</field>
+        <field name="model_id" ref="model_lab_sample_signoff"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_sample_timeline_company_scope" model="ir.rule">
+        <field name="name">Lab Sample Timeline Company Scope</field>
+        <field name="model_id" ref="model_lab_sample_timeline"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_workflow_route_company_scope" model="ir.rule">
+        <field name="name">Lab Workflow Route Company Scope</field>
+        <field name="model_id" ref="model_lab_workflow_route"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_assay_kit_company_scope" model="ir.rule">
+        <field name="name">Lab Assay Kit Company Scope</field>
+        <field name="model_id" ref="model_lab_assay_kit"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_reagent_lot_company_scope" model="ir.rule">
+        <field name="name">Lab Reagent Lot Company Scope</field>
+        <field name="model_id" ref="model_lab_reagent_lot"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_reagent_usage_company_scope" model="ir.rule">
+        <field name="name">Lab Reagent Usage Company Scope</field>
+        <field name="model_id" ref="model_lab_reagent_usage"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_lab_worksheet_company_scope" model="ir.rule">
+        <field name="name">Lab Worksheet Company Scope</field>
+        <field name="model_id" ref="model_lab_worksheet"/>
+        <field name="groups" eval="[(4, ref('laboratory_management.group_lab_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 </odoo>
+

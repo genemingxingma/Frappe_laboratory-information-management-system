@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="lab_ai_profile_general_report" model="lab.ai.interpretation.profile">
+        <field name="name">General Laboratory Report Interpretation</field>
+        <field name="code">GENERAL_LAB_REPORT</field>
+        <field name="version">1</field>
+        <field name="sequence">10</field>
+        <field name="state">approved</field>
+        <field name="output_mode">json_schema</field>
+        <field name="temperature">0.2</field>
+        <field name="require_human_review">True</field>
+        <field name="external_ai_allowed">True</field>
+        <field name="redact_patient_identifiers">True</field>
+        <field name="system_prompt"><![CDATA[You are a medical laboratory report interpretation assistant. Explain findings clearly and conservatively. Do not diagnose, prescribe treatment, or replace clinician judgement. State limitations and recommend clinician review when appropriate.]]></field>
+        <field name="user_prompt_template"><![CDATA[Report context:
+{report_snapshot}
+
+Analysis results:
+{analysis_lines}
+
+Abnormal items:
+{abnormal_lines}
+
+Instructions:
+- Write in {output_language}.
+- Use patient-friendly wording but keep laboratory terminology accurate.
+- Separate factual findings from interpretation.
+- Mention limitations when the data are insufficient.
+- Do not invent clinical history or diagnosis.]]></field>
+        <field name="response_schema"><![CDATA[{
+  "summary": "short patient-friendly summary",
+  "abnormal_findings": ["important abnormal or positive findings"],
+  "clinical_significance": "general educational interpretation, not diagnosis",
+  "limitations": "assay/report limitations",
+  "recommended_follow_up": "recommended follow-up discussion or confirmatory action",
+  "risk_level": "low|medium|high|critical"
+}]]></field>
+    </record>
+</odoo>

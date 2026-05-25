@@ -1,9 +1,11 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class LabPhysicianDepartment(models.Model):
     _name = "lab.physician.department"
     _description = "Physician Department"
+    _check_company_auto = True
     _order = "sequence, name, id"
 
     sequence = fields.Integer(default=10)
@@ -51,6 +53,7 @@ class LabPhysician(models.Model):
     _name = "lab.physician"
     _description = "Laboratory Physician"
     _inherit = ["mail.thread", "lab.master.data.mixin"]
+    _check_company_auto = True
     _order = "name, id"
 
     active = fields.Boolean(default=True)
@@ -62,17 +65,31 @@ class LabPhysician(models.Model):
     specialty = fields.Char(string="Specialty")
     phone = fields.Char(string="Phone")
     email = fields.Char(string="Email")
-    institution_partner_id = fields.Many2one("res.partner", string="Institution", index=True)
+    institution_partner_id = fields.Many2one(
+        "res.partner",
+        string="Institution",
+        index=True,
+        check_company=True,
+        domain="[('is_company', '=', True), '|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+    )
     lab_physician_department_id = fields.Many2one(
         "lab.physician.department",
         string="Department",
         domain="[('company_id', '=', company_id)]",
+        check_company=True,
     )
     signature_image = fields.Binary(string="Signature")
     notify_by_email = fields.Boolean(string="Notify by Email", default=True)
     notify_by_sms = fields.Boolean(string="Notify by SMS", default=False)
     note = fields.Text(string="Notes")
-    partner_id = fields.Many2one("res.partner", string="Linked Contact", readonly=True, copy=False, index=True)
+    partner_id = fields.Many2one(
+        "res.partner",
+        string="Linked Contact",
+        readonly=True,
+        copy=False,
+        index=True,
+        check_company=True,
+    )
 
     request_ids = fields.One2many("lab.test.request", "physician_partner_id", string="Test Requests", readonly=True)
 
@@ -88,3 +105,13 @@ class LabPhysician(models.Model):
             "Physician license number must be unique per company.",
         ),
     ]
+
+    @api.constrains("company_id", "institution_partner_id", "lab_physician_department_id", "partner_id")
+    def _check_company_consistency(self):
+        for rec in self:
+            if rec.lab_physician_department_id and rec.lab_physician_department_id.company_id != rec.company_id:
+                raise ValidationError(_("Physician department must belong to the same company as the physician."))
+            if rec.institution_partner_id.company_id and rec.institution_partner_id.company_id != rec.company_id:
+                raise ValidationError(_("Institution must belong to the same company as the physician."))
+            if rec.partner_id.company_id and rec.partner_id.company_id != rec.company_id:
+                raise ValidationError(_("Linked contact must belong to the same company as the physician."))
