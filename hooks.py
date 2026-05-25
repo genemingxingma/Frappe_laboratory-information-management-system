@@ -21,15 +21,6 @@ def _ensure_partner_extension_columns(cr):
                 SELECT 1
                   FROM information_schema.columns
                  WHERE table_name = 'res_partner'
-                   AND column_name = 'lab_physician_department_id'
-            ) THEN
-                ALTER TABLE res_partner ADD COLUMN lab_physician_department_id integer;
-            END IF;
-
-            IF NOT EXISTS (
-                SELECT 1
-                  FROM information_schema.columns
-                 WHERE table_name = 'res_partner'
                    AND column_name = 'lab_physician_company_id'
             ) THEN
                 ALTER TABLE res_partner ADD COLUMN lab_physician_company_id integer;

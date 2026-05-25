@@ -40,7 +40,8 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="license_no"/>
-                <field name="lab_physician_department_id"/>
+                <field name="department_ids" widget="many2many_tags"/>
+                <field name="assignment_count"/>
                 <field name="institution_partner_id"/>
                 <field name="phone"/>
                 <field name="email"/>
@@ -56,12 +57,20 @@
         <field name="arch" type="xml">
             <form string="Lab Physician">
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_assignments"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-sitemap">
+                            <field name="assignment_count" widget="statinfo" string="Assignments"/>
+                        </button>
+                    </div>
                     <group>
                         <field name="name" required="1"/>
                         <field name="code"/>
                         <field name="license_no"/>
-                        <field name="lab_physician_department_id"/>
-                        <field name="institution_partner_id"/>
+                        <field name="department_ids" widget="many2many_tags"/>
+                        <field name="institution_partner_id" string="Default Institution"/>
                         <field name="specialty"/>
                         <field name="title"/>
                         <field name="phone"/>
@@ -70,6 +79,58 @@
                         <field name="notify_by_sms"/>
                         <field name="signature_image" widget="image" class="oe_avatar"/>
                         <field name="company_id"/>
+                        <field name="active"/>
+                    </group>
+                    <group>
+                        <field name="note"/>
+                    </group>
+                    <notebook>
+                        <page string="Assignments">
+                            <field name="assignment_ids" context="{'default_physician_id': id, 'default_company_id': company_id, 'default_institution_partner_id': institution_partner_id}">
+                                <list editable="bottom">
+                                    <field name="institution_partner_id"/>
+                                    <field name="department_id"/>
+                                    <field name="role"/>
+                                    <field name="is_default"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_lab_physician_assignment_list" model="ir.ui.view">
+        <field name="name">lab.physician.assignment.list</field>
+        <field name="model">lab.physician.assignment</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="physician_id"/>
+                <field name="institution_partner_id"/>
+                <field name="department_id"/>
+                <field name="role"/>
+                <field name="is_default"/>
+                <field name="company_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lab_physician_assignment_form" model="ir.ui.view">
+        <field name="name">lab.physician.assignment.form</field>
+        <field name="model">lab.physician.assignment</field>
+        <field name="arch" type="xml">
+            <form string="Physician Assignment">
+                <sheet>
+                    <group>
+                        <field name="company_id"/>
+                        <field name="physician_id"/>
+                        <field name="institution_partner_id"/>
+                        <field name="department_id"/>
+                        <field name="role"/>
+                        <field name="is_default"/>
                         <field name="active"/>
                     </group>
                     <group>
@@ -93,6 +154,12 @@
         <field name="domain">[]</field>
     </record>
 
+    <record id="action_lab_physician_assignment" model="ir.actions.act_window">
+        <field name="name">Physician Assignments</field>
+        <field name="res_model">lab.physician.assignment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
     <menuitem id="menu_lab_physician_department"
               name="Physician Departments"
               parent="menu_lab_master_data_root"
@@ -103,4 +170,9 @@
               parent="menu_lab_master_data_root"
               action="action_lab_physician_contact"
               sequence="46"/>
+    <menuitem id="menu_lab_physician_assignment"
+              name="Physician Assignments"
+              parent="menu_lab_master_data_root"
+              action="action_lab_physician_assignment"
+              sequence="47"/>
 </odoo>

@@ -42,7 +42,6 @@ for email, name, dept_code in doctors:
         'type': 'contact',
         'active': True,
         'is_lab_physician': True,
-        'lab_physician_department_id': depts[dept_code].id,
         'lab_physician_company_id': company.id,
     }
     if rec:

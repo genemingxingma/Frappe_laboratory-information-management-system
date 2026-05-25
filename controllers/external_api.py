@@ -190,30 +190,9 @@ class LaboratoryExternalApi(http.Controller):
             return patient_obj.browse()
         return patient_obj.create(vals)
 
-    def _find_or_create_physician(self, payload, company):
-        physician_obj = request.env["lab.physician"].sudo().with_company(company)
+    def _resolve_physician_context(self, payload, company):
         dep_obj = request.env["lab.physician.department"].sudo().with_company(company)
         partner_obj = request.env["res.partner"].sudo().with_company(company)
-
-        physician_id = self._to_int(payload.get("id") or payload.get("physician_id"))
-        if physician_id:
-            physician = physician_obj.browse(physician_id).exists()
-            if physician and physician.company_id == company:
-                return physician
-
-        code = (payload.get("code") or payload.get("partner_ref") or "").strip()
-        license_no = (payload.get("license_no") or "").strip()
-        name = (payload.get("name") or "").strip()
-        phone = (payload.get("phone") or "").strip()
-
-        physician = physician_obj.browse()
-        if code:
-            physician = physician_obj.search([("company_id", "=", company.id), ("code", "=", code)], limit=1)
-        if not physician and license_no:
-            physician = physician_obj.search([("company_id", "=", company.id), ("license_no", "=", license_no)], limit=1)
-        if not physician and name and phone:
-            physician = physician_obj.search([("company_id", "=", company.id), ("name", "=", name), ("phone", "=", phone)], limit=1)
-
         dept = dep_obj.browse()
         dept_id = self._to_int(payload.get("department_id"))
         if dept_id:
@@ -242,6 +221,31 @@ class LaboratoryExternalApi(http.Controller):
             institution_name = (payload.get("institution_name") or "").strip()
             if institution_name:
                 institution = partner_obj.search([("name", "=", institution_name)], limit=1)
+        return dept, institution
+
+    def _find_or_create_physician(self, payload, company):
+        physician_obj = request.env["lab.physician"].sudo().with_company(company)
+
+        physician_id = self._to_int(payload.get("id") or payload.get("physician_id"))
+        if physician_id:
+            physician = physician_obj.browse(physician_id).exists()
+            if physician and physician.company_id == company:
+                return physician
+
+        code = (payload.get("code") or payload.get("partner_ref") or "").strip()
+        license_no = (payload.get("license_no") or "").strip()
+        name = (payload.get("name") or "").strip()
+        phone = (payload.get("phone") or "").strip()
+
+        physician = physician_obj.browse()
+        if code:
+            physician = physician_obj.search([("company_id", "=", company.id), ("code", "=", code)], limit=1)
+        if not physician and license_no:
+            physician = physician_obj.search([("company_id", "=", company.id), ("license_no", "=", license_no)], limit=1)
+        if not physician and name and phone:
+            physician = physician_obj.search([("company_id", "=", company.id), ("name", "=", name), ("phone", "=", phone)], limit=1)
+
+        dept, institution = self._resolve_physician_context(payload, company)
 
         vals = {
             "company_id": company.id,
@@ -252,8 +256,6 @@ class LaboratoryExternalApi(http.Controller):
             "specialty": (payload.get("specialty") or "").strip() or False,
             "phone": phone or False,
             "email": (payload.get("email") or "").strip() or False,
-            "institution_partner_id": institution.id if institution else False,
-            "lab_physician_department_id": dept.id if dept else False,
             "notify_by_email": self._to_bool(payload.get("notify_by_email", True)),
             "notify_by_sms": self._to_bool(payload.get("notify_by_sms")),
             "note": payload.get("note") or False,
@@ -267,7 +269,42 @@ class LaboratoryExternalApi(http.Controller):
 
         if not any([name, code, license_no]):
             return physician_obj.browse()
-        return physician_obj.create(vals)
+        physician = physician_obj.create(vals)
+        if physician and dept:
+            physician._get_assignment(
+                department=dept,
+                institution=institution.commercial_partner_id if institution else False,
+                create=True,
+                default=True,
+            )
+        return physician
+
+    def _find_or_create_physician_assignment(self, physician, payload, company):
+        if not physician:
+            return request.env["lab.physician.assignment"].browse()
+        assignment_id = self._to_int(payload.get("assignment_id") or payload.get("physician_assignment_id"))
+        assignment_obj = request.env["lab.physician.assignment"].sudo().with_company(company)
+        if assignment_id:
+            assignment = assignment_obj.search(
+                [
+                    ("id", "=", assignment_id),
+                    ("company_id", "=", company.id),
+                    ("physician_id", "=", physician.id),
+                    ("active", "=", True),
+                ],
+                limit=1,
+            )
+            if assignment:
+                return assignment
+        dept, institution = self._resolve_physician_context(payload, company)
+        if dept:
+            return physician._get_assignment(
+                department=dept,
+                institution=institution.commercial_partner_id if institution else False,
+                create=True,
+                default=False,
+            )
+        return physician.assignment_ids.filtered("active").sorted(lambda x: (not x.is_default, x.id))[:1]
 
     def _authorize_endpoint(self, endpoint):
         auth_type = endpoint.auth_type or "none"
@@ -420,6 +457,7 @@ class LaboratoryExternalApi(http.Controller):
             },
             "physician": {
                 "id": rec.physician_partner_id.id if rec.physician_partner_id else False,
+                "assignment_id": rec.physician_assignment_id.id if rec.physician_assignment_id else False,
                 "name": rec.physician_name or (rec.physician_partner_id.name if rec.physician_partner_id else ""),
                 "code": rec.physician_partner_id.code if rec.physician_partner_id else "",
                 "license_no": rec.physician_partner_id.license_no if rec.physician_partner_id else "",
@@ -428,13 +466,13 @@ class LaboratoryExternalApi(http.Controller):
                 "phone": rec.physician_partner_id.phone if rec.physician_partner_id else "",
                 "email": rec.physician_partner_id.email if rec.physician_partner_id else "",
                 "department": {
-                    "id": rec.physician_partner_id.lab_physician_department_id.id if rec.physician_partner_id and rec.physician_partner_id.lab_physician_department_id else False,
-                    "code": rec.physician_partner_id.lab_physician_department_id.code if rec.physician_partner_id and rec.physician_partner_id.lab_physician_department_id else "",
-                    "name": rec.physician_partner_id.lab_physician_department_id.name if rec.physician_partner_id and rec.physician_partner_id.lab_physician_department_id else "",
+                    "id": rec.physician_department_id.id if rec.physician_department_id else False,
+                    "code": rec.physician_department_id.code if rec.physician_department_id else "",
+                    "name": rec.physician_department_id.name if rec.physician_department_id else "",
                 },
                 "institution": {
-                    "id": rec.physician_partner_id.institution_partner_id.id if rec.physician_partner_id and rec.physician_partner_id.institution_partner_id else False,
-                    "name": rec.physician_partner_id.institution_partner_id.name if rec.physician_partner_id and rec.physician_partner_id.institution_partner_id else "",
+                    "id": rec.physician_assignment_id.institution_partner_id.id if rec.physician_assignment_id and rec.physician_assignment_id.institution_partner_id else False,
+                    "name": rec.physician_assignment_id.institution_partner_id.name if rec.physician_assignment_id and rec.physician_assignment_id.institution_partner_id else "",
                 },
                 "notify_by_email": bool(rec.physician_partner_id.notify_by_email) if rec.physician_partner_id else False,
                 "notify_by_sms": bool(rec.physician_partner_id.notify_by_sms) if rec.physician_partner_id else False,
@@ -549,6 +587,11 @@ class LaboratoryExternalApi(http.Controller):
 
         patient_record = self._find_or_create_patient(patient, endpoint.external_company_id)
         physician_partner = self._find_or_create_physician(physician, endpoint.external_company_id)
+        physician_assignment = self._find_or_create_physician_assignment(
+            physician_partner,
+            physician,
+            endpoint.external_company_id,
+        )
 
         valid_sample_types = {code for code, _label in request_obj._selection_sample_type()}
         request_type = "institution" if client_partner else "individual"
@@ -629,6 +672,8 @@ class LaboratoryExternalApi(http.Controller):
             "patient_phone": (patient.get("phone") or (patient_record.phone if patient_record else "")).strip() or False,
             "patient_birthdate": patient.get("birthdate") or (patient_record.birthdate if patient_record else False),
             "physician_partner_id": physician_partner.id if physician_partner else False,
+            "physician_department_id": physician_assignment.department_id.id if physician_assignment else False,
+            "physician_assignment_id": physician_assignment.id if physician_assignment else False,
             "physician_name": (physician.get("name") or (physician_partner.name if physician_partner else "")).strip() or False,
             "requested_collection_date": body.get("requested_collection_date") or fields.Datetime.now(),
             "priority": body.get("priority") or "routine",

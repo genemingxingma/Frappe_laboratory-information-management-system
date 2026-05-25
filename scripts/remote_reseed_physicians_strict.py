@@ -40,7 +40,6 @@ for email, name, dc in rows:
         'company_id': company.id,
         'is_lab_physician': True,
         'lab_physician_company_id': company.id,
-        'lab_physician_department_id': depts[dc].id,
     }
     if rec:
         rec.write(vals)

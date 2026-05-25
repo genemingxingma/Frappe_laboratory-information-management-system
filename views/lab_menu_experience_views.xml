@@ -48,6 +48,7 @@
     <menuitem id="menu_lab_patient" name="Patients" parent="menu_lab_clients_people" sequence="10"/>
     <menuitem id="menu_lab_physician_department" name="Physician Departments" parent="menu_lab_clients_people" sequence="20"/>
     <menuitem id="menu_lab_physician_contact" name="Physicians" parent="menu_lab_clients_people" sequence="30"/>
+    <menuitem id="menu_lab_physician_assignment" name="Physician Assignments" parent="menu_lab_clients_people" sequence="40"/>
     <menuitem id="menu_lab_config_catalog_rules" name="Client Catalog Rules" parent="menu_lab_clients_commercial" sequence="10"/>
     <menuitem id="menu_lab_config_contract_prices" name="Contract Prices" parent="menu_lab_clients_commercial" sequence="20"/>
     <menuitem id="menu_lab_ecommerce_products" name="Service Products" parent="menu_lab_clients_commercial" sequence="30"/>

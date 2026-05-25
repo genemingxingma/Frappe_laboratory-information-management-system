@@ -1067,14 +1067,16 @@
                             </div>
                             <div class="col-md-6 mb-2">
                                 <label class="form-label">Physician</label>
-                                <select class="form-select mb-2" name="physician_partner_id" id="physician_partner_id">
+                                <select class="form-select mb-2" name="physician_assignment_id" id="physician_partner_id">
                                     <option value="">Select Physician</option>
-                                    <t t-foreach="physicians" t-as="phy">
+                                    <t t-foreach="physician_assignments" t-as="assignment">
                                         <option
-                                            t-att-value="phy.id"
-                                            t-att-data-department-id="phy.lab_physician_department_id.id if phy.lab_physician_department_id else ''"
+                                            t-att-value="assignment.id"
+                                            t-att-data-department-id="assignment.department_id.id if assignment.department_id else ''"
                                         >
-                                            <t t-esc="phy.name"/><t t-if="phy.lab_physician_department_id"> (<t t-esc="phy.lab_physician_department_id.name"/>)</t>
+                                            <t t-esc="assignment.physician_id.name"/>
+                                            <t t-if="assignment.department_id"> (<t t-esc="assignment.department_id.name"/>)</t>
+                                            <t t-if="assignment.role"> - <t t-esc="assignment.role"/></t>
                                         </option>
                                     </t>
                                 </select>
@@ -1158,10 +1160,13 @@
                             </div>
                             <div class="col-md-6 mb-2">
                                 <label class="form-label">Optional Default Physician</label>
-                                <select class="form-select" name="bulk_physician_partner_id">
+                                <select class="form-select" name="bulk_physician_assignment_id">
                                     <option value="">No default physician</option>
-                                    <t t-foreach="physicians" t-as="phy">
-                                        <option t-att-value="phy.id"><t t-esc="phy.name"/></option>
+                                    <t t-foreach="physician_assignments" t-as="assignment">
+                                        <option t-att-value="assignment.id">
+                                            <t t-esc="assignment.physician_id.name"/>
+                                            <t t-if="assignment.department_id"> (<t t-esc="assignment.department_id.name"/>)</t>
+                                        </option>
                                     </t>
                                 </select>
                             </div>

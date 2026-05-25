@@ -9,4 +9,4 @@ count = model.search_count(domain)
 print('user', user.login, 'company_ids=', user.company_ids.ids, 'count=', count)
 recs = model.search(domain, limit=20)
 for r in recs:
-    print(r.id, r.name, 'dept=', r.lab_physician_department_id.name if r.lab_physician_department_id else '-', 'lab_co=', r.lab_physician_company_id.id if r.lab_physician_company_id else None)
+    print(r.id, r.name, 'dept=', ', '.join(r.assignment_ids.filtered('active').mapped('department_id.name')) or '-', 'lab_co=', r.lab_physician_company_id.id if r.lab_physician_company_id else None)

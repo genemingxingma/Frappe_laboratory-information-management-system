@@ -254,10 +254,27 @@ class LaboratoryPortal(CustomerPortal):
         default_template = partner.lab_default_report_template_id or request.env.ref(
             "laboratory_management.report_template_classic", raise_if_not_found=False
         )
-        physician_id = 0
-        if request.httprequest.form.get("bulk_physician_partner_id", "").isdigit():
-            physician_id = int(request.httprequest.form.get("bulk_physician_partner_id"))
-        physician = request.env["lab.physician"].sudo().browse(physician_id).exists() if physician_id else request.env["lab.physician"]
+        assignment_id = 0
+        if request.httprequest.form.get("bulk_physician_assignment_id", "").isdigit():
+            assignment_id = int(request.httprequest.form.get("bulk_physician_assignment_id"))
+        assignment = request.env["lab.physician.assignment"]
+        if assignment_id:
+            assignment = (
+                request.env["lab.physician.assignment"]
+                .sudo()
+                .search(
+                    [
+                        ("id", "=", assignment_id),
+                        ("active", "=", True),
+                        ("company_id", "in", request.env.companies.ids),
+                        "|",
+                        ("institution_partner_id", "=", False),
+                        ("institution_partner_id", "child_of", partner.id),
+                    ],
+                    limit=1,
+                )
+            )
+        physician = assignment.physician_id if assignment else request.env["lab.physician"]
 
         for row in rows:
             line_ids = []
@@ -288,6 +305,8 @@ class LaboratoryPortal(CustomerPortal):
                     "clinical_note": row["clinical_note"],
                     "priority": row["priority"],
                     "physician_partner_id": physician.id or False,
+                    "physician_department_id": assignment.department_id.id if assignment else False,
+                    "physician_assignment_id": assignment.id if assignment else False,
                     "physician_name": physician.name or "",
                     "company_id": request.env.company.id,
                     "preferred_template_id": default_template.id or False,
@@ -895,20 +914,25 @@ class LaboratoryPortal(CustomerPortal):
             services.mapped("dynamic_form_rel_ids.form_id") | profiles.mapped("dynamic_form_rel_ids.form_id")
         ).filtered(lambda x: x.active and x.company_id in request.env.companies)
         dynamic_form_defs = {form.code: form.to_portal_schema() for form in dynamic_forms}
-        physician_domain = [
+        assignment_domain = [
             ("active", "=", True),
             ("company_id", "in", request.env.companies.ids),
             "|",
             ("institution_partner_id", "=", False),
             ("institution_partner_id", "child_of", partner.id),
         ]
-        physicians = request.env["lab.physician"].sudo().search(physician_domain, order="name asc")
+        physician_assignments = (
+            request.env["lab.physician.assignment"]
+            .sudo()
+            .search(assignment_domain, order="department_id, physician_id, institution_partner_id, id")
+        )
+        physicians = physician_assignments.mapped("physician_id")
         physician_departments = (
             request.env["lab.physician.department"]
             .sudo()
             .search(
                 [
-                    ("id", "in", physicians.mapped("lab_physician_department_id").ids),
+                    ("id", "in", physician_assignments.mapped("department_id").ids),
                     ("company_id", "in", request.env.companies.ids),
                     ("active", "=", True),
                 ],
@@ -922,6 +946,7 @@ class LaboratoryPortal(CustomerPortal):
                 "services": services,
                 "profiles": profiles,
                 "physicians": physicians,
+                "physician_assignments": physician_assignments,
                 "physician_departments": physician_departments,
                 "portal_request_type": portal_request_type,
                 "portal_request_type_label": request_type_map.get(portal_request_type, portal_request_type),
@@ -1090,11 +1115,14 @@ class LaboratoryPortal(CustomerPortal):
             return request.redirect("/my/lab/requests/new?error=dynamic_form_required")
 
         physician_partner = request.env["lab.physician"].browse()
+        physician_assignment = request.env["lab.physician.assignment"].browse()
         physician_department_id = int(post.get("physician_department_id") or 0)
+        physician_assignment_id = int(post.get("physician_assignment_id") or 0)
+        # Backward-compatible fallback for posts from older portal pages.
         physician_partner_id = int(post.get("physician_partner_id") or 0)
-        if physician_partner_id:
-            physician_search_domain = [
-                ("id", "=", physician_partner_id),
+        if physician_assignment_id:
+            assignment_domain = [
+                ("id", "=", physician_assignment_id),
                 ("active", "=", True),
                 ("company_id", "in", request.env.companies.ids),
                 "|",
@@ -1102,14 +1130,34 @@ class LaboratoryPortal(CustomerPortal):
                 ("institution_partner_id", "child_of", partner.id),
             ]
             if physician_department_id:
-                physician_search_domain.append(("lab_physician_department_id", "=", physician_department_id))
-            physician_partner = (
-                request.env["lab.physician"]
+                assignment_domain.append(("department_id", "=", physician_department_id))
+            physician_assignment = (
+                request.env["lab.physician.assignment"]
                 .sudo()
-                .search(physician_search_domain, limit=1)
+                .search(assignment_domain, limit=1)
             )
-            if not physician_partner:
+            if not physician_assignment:
                 return request.redirect("/my/lab/requests/new?error=physician_department")
+            physician_partner = physician_assignment.physician_id
+        elif physician_partner_id:
+            physician_search_domain = [
+                ("physician_id", "=", physician_partner_id),
+                ("active", "=", True),
+                ("company_id", "in", request.env.companies.ids),
+                "|",
+                ("institution_partner_id", "=", False),
+                ("institution_partner_id", "child_of", partner.id),
+            ]
+            if physician_department_id:
+                physician_search_domain.append(("department_id", "=", physician_department_id))
+            physician_assignment = (
+                request.env["lab.physician.assignment"]
+                .sudo()
+                .search(physician_search_domain, order="is_default desc, id asc", limit=1)
+            )
+            if not physician_assignment:
+                return request.redirect("/my/lab/requests/new?error=physician_department")
+            physician_partner = physician_assignment.physician_id
 
         client_partner_id = int(post.get("client_partner_id") or 0) or (partner.id if request_type == "institution" else False)
         institution_partner = request.env["res.partner"].sudo().browse(client_partner_id).exists() if client_partner_id else request.env["res.partner"]
@@ -1125,6 +1173,8 @@ class LaboratoryPortal(CustomerPortal):
             "patient_identifier": (post.get("patient_identifier") or "").strip(),
             "patient_phone": (post.get("patient_phone") or "").strip(),
             "physician_partner_id": physician_partner.id or False,
+            "physician_department_id": physician_assignment.department_id.id if physician_assignment else False,
+            "physician_assignment_id": physician_assignment.id if physician_assignment else False,
             "physician_name": physician_partner.name or "",
             "clinical_note": (post.get("clinical_note") or "").strip(),
             "priority": priority,

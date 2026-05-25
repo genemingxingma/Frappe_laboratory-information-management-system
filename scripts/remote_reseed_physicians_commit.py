@@ -39,7 +39,6 @@ for email, name, dc in rows:
         'company_id': company.id,
         'is_lab_physician': True,
         'lab_physician_company_id': company.id,
-        'lab_physician_department_id': depts[dc].id,
     }
     if rec:
         rec.write(vals)
@@ -57,4 +56,4 @@ if u:
     visible = partner_model.with_user(u).search_count(dom)
     print('visible_for_mingxingma_after_commit', visible)
     for r in partner_model.with_user(u).search(dom, limit=10):
-        print(r.id, r.name, r.lab_physician_department_id.name if r.lab_physician_department_id else '-')
+        print(r.id, r.name, ', '.join(r.assignment_ids.filtered('active').mapped('department_id.name')) or '-')

@@ -92,7 +92,6 @@ for code, name, dept in [
         "name": name,
         "code": code,
         "company_id": company.id,
-        "lab_physician_department_id": dept.id,
         "institution_partner_id": institution.id,
         "email": code.lower() + "@demo.local",
         "active": True,
@@ -100,7 +99,8 @@ for code, name, dept in [
     if doc:
         doc.write(vals)
     else:
-        physician_model.create(vals)
+        doc = physician_model.create(vals)
+    doc._get_assignment(department=dept, institution=institution, create=True, default=True)
 log("Institution and physicians ensured")
 
 # 4) Portal demo users

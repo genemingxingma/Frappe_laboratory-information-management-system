@@ -3,7 +3,7 @@ print('current companies:', company_ids)
 all_docs = env['res.partner'].sudo().search([('is_lab_physician','=',True)], order='id desc')
 print('all is_lab_physician count=', len(all_docs))
 for p in all_docs[:20]:
-    print(p.id, p.name, 'active=', p.active, 'dept=', p.lab_physician_department_id.name if p.lab_physician_department_id else '-', 'lab_company=', p.lab_physician_company_id.id if p.lab_physician_company_id else None, 'parent=', p.parent_id.name if p.parent_id else '-')
+    print(p.id, p.name, 'active=', p.active, 'dept=', ', '.join(p.assignment_ids.filtered('active').mapped('department_id.name')) or '-', 'lab_company=', p.lab_physician_company_id.id if p.lab_physician_company_id else None, 'parent=', p.parent_id.name if p.parent_id else '-')
 
 action_domain_docs = env['res.partner'].sudo().search([
     ('is_lab_physician','=',True),

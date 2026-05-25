@@ -50,10 +50,10 @@ if not physician:
         'name': 'Dr. Lin Mei',
         'code': 'DR-LIN-MEI',
         'company_id': company.id,
-        'lab_physician_department_id': phy_dept.id,
         'institution_partner_id': institution.id,
         'email': 'dr.lin.mei@imytest.local',
     })
+physician._get_assignment(department=phy_dept, institution=institution, create=True, default=True)
 summary.append(f'Physician: {physician.name}')
 
 # 5) Portal users

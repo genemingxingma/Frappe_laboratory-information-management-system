@@ -53,6 +53,22 @@ class LabTestRequest(models.Model):
         check_company=True,
         domain="[('company_id', '=', company_id)]",
     )
+    physician_department_id = fields.Many2one(
+        "lab.physician.department",
+        string="Physician Department",
+        tracking=True,
+        check_company=True,
+        domain="[('company_id', '=', company_id)]",
+        copy=False,
+    )
+    physician_assignment_id = fields.Many2one(
+        "lab.physician.assignment",
+        string="Physician Assignment",
+        tracking=True,
+        check_company=True,
+        domain="[('company_id', '=', company_id), ('active', '=', True)]",
+        copy=False,
+    )
     physician_name = fields.Char(string="Physician")
     requested_collection_date = fields.Datetime(
         string="Requested Collection Time",
@@ -254,6 +270,8 @@ class LabTestRequest(models.Model):
         "client_partner_id",
         "patient_id",
         "physician_partner_id",
+        "physician_department_id",
+        "physician_assignment_id",
         "preferred_template_id",
     )
     def _check_company_consistency(self):
@@ -268,6 +286,19 @@ class LabTestRequest(models.Model):
                 raise ValidationError(_("Patient must belong to the same company as the request."))
             if rec.physician_partner_id and rec.physician_partner_id.company_id != company:
                 raise ValidationError(_("Physician must belong to the same company as the request."))
+            if rec.physician_department_id and rec.physician_department_id.company_id != company:
+                raise ValidationError(_("Physician department must belong to the same company as the request."))
+            if rec.physician_assignment_id:
+                assignment = rec.physician_assignment_id
+                if assignment.company_id != company:
+                    raise ValidationError(_("Physician assignment must belong to the same company as the request."))
+                if rec.physician_partner_id and assignment.physician_id != rec.physician_partner_id:
+                    raise ValidationError(_("Physician assignment does not match the selected physician."))
+                if rec.physician_department_id and assignment.department_id != rec.physician_department_id:
+                    raise ValidationError(_("Physician assignment does not match the selected department."))
+                if rec.client_partner_id and assignment.institution_partner_id:
+                    if assignment.institution_partner_id.commercial_partner_id != rec.client_partner_id.commercial_partner_id:
+                        raise ValidationError(_("Physician assignment does not match the selected institution."))
             if rec.preferred_template_id and rec.preferred_template_id.company_id != company:
                 raise ValidationError(_("Report template must belong to the same company as the request."))
 
@@ -297,6 +328,7 @@ class LabTestRequest(models.Model):
     def create(self, vals_list):
         seq_model = self.env["ir.sequence"]
         for vals in vals_list:
+            self._normalize_physician_assignment_vals(vals)
             if vals.get("name", "New") == "New":
                 vals["name"] = seq_model.next_by_code("lab.test.request") or "New"
             if not vals.get("preferred_template_id"):
@@ -330,6 +362,80 @@ class LabTestRequest(models.Model):
         for rec in records:
             rec._log_timeline("draft", _("Request created"))
         return records
+
+    def write(self, vals):
+        if set(vals).intersection({"physician_partner_id", "physician_department_id", "physician_assignment_id", "client_partner_id", "company_id"}):
+            for rec in self:
+                rec_vals = dict(vals)
+                rec._normalize_physician_assignment_vals(rec_vals, current=rec)
+                super(LabTestRequest, rec).write(rec_vals)
+            return True
+        return super().write(vals)
+
+    def _normalize_physician_assignment_vals(self, vals, current=False):
+        company = self.env["res.company"].browse(vals.get("company_id")) if vals.get("company_id") else False
+        if not company:
+            company = current.company_id if current else self.env.company
+        client_partner = self.env["res.partner"].browse(vals.get("client_partner_id")) if vals.get("client_partner_id") else False
+        if not client_partner and current:
+            client_partner = current.client_partner_id
+
+        assignment_id = vals.get("physician_assignment_id")
+        if assignment_id:
+            assignment = (
+                self.env["lab.physician.assignment"]
+                .sudo()
+                .with_company(company)
+                .search(
+                    [
+                        ("id", "=", assignment_id),
+                        ("company_id", "=", company.id),
+                        ("active", "=", True),
+                    ],
+                    limit=1,
+                )
+            )
+            if assignment:
+                vals["physician_assignment_id"] = assignment.id
+                vals["physician_partner_id"] = assignment.physician_id.id
+                vals["physician_department_id"] = assignment.department_id.id
+                vals["physician_name"] = assignment.physician_id.name
+            return vals
+
+        physician_id = vals.get("physician_partner_id")
+        if physician_id is None and current:
+            physician_id = current.physician_partner_id.id
+        physician = self.env["lab.physician"].sudo().with_company(company).browse(physician_id).exists() if physician_id else False
+        if not physician:
+            if vals.get("physician_partner_id") is False:
+                vals["physician_assignment_id"] = False
+                vals["physician_department_id"] = False
+            return vals
+
+        department_id = vals.get("physician_department_id")
+        if department_id is None and current:
+            department_id = current.physician_department_id.id
+        department = (
+            self.env["lab.physician.department"].sudo().with_company(company).browse(department_id).exists()
+            if department_id
+            else False
+        )
+        assignment = physician._get_assignment(
+            department=department,
+            institution=client_partner.commercial_partner_id if client_partner else False,
+            create=bool(department),
+            default=False,
+        )
+        if not assignment and not department:
+            assignment = physician.assignment_ids.filtered("active").sorted(lambda x: (not x.is_default, x.id))[:1]
+        if assignment:
+            vals["physician_assignment_id"] = assignment.id
+            vals["physician_department_id"] = assignment.department_id.id
+            vals["physician_partner_id"] = assignment.physician_id.id
+            vals["physician_name"] = assignment.physician_id.name
+        elif physician:
+            vals["physician_name"] = physician.name
+        return vals
 
     def copy(self, default=None):
         default = dict(default or {})
@@ -416,6 +522,23 @@ class LabTestRequest(models.Model):
         for rec in self:
             if rec.physician_partner_id:
                 rec.physician_name = rec.physician_partner_id.name
+                assignment = rec.physician_partner_id._get_assignment(
+                    department=rec.physician_department_id,
+                    institution=rec.client_partner_id.commercial_partner_id if rec.client_partner_id else False,
+                    create=False,
+                )
+                if not assignment:
+                    assignment = rec.physician_partner_id.assignment_ids.filtered("active").sorted(lambda x: (not x.is_default, x.id))[:1]
+                rec.physician_assignment_id = assignment.id if assignment else False
+                rec.physician_department_id = assignment.department_id.id if assignment else False
+
+    @api.onchange("physician_assignment_id")
+    def _onchange_physician_assignment_id(self):
+        for rec in self:
+            if rec.physician_assignment_id:
+                rec.physician_partner_id = rec.physician_assignment_id.physician_id
+                rec.physician_department_id = rec.physician_assignment_id.department_id
+                rec.physician_name = rec.physician_assignment_id.physician_id.name
 
     @api.onchange("patient_id")
     def _onchange_patient_id(self):

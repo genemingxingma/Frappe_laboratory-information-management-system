@@ -48,7 +48,6 @@ for email, name, code in inst_docs:
         'type': 'contact',
         'is_lab_physician': True,
         'lab_physician_company_id': company.id,
-        'lab_physician_department_id': depts[code].id,
         'active': True,
     }
     if doc:
@@ -71,7 +70,6 @@ for email, name, code in ind_docs:
         'type': 'contact',
         'is_lab_physician': True,
         'lab_physician_company_id': company.id,
-        'lab_physician_department_id': depts[code].id,
         'active': True,
     }
     if doc:

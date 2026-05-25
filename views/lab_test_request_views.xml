@@ -108,7 +108,6 @@
                             <field name="patient_birthdate"/>
                             <field name="patient_gender"/>
                             <field name="patient_phone"/>
-                            <field name="physician_partner_id"/>
                             <field name="physician_name"/>
                             <field name="preferred_template_id"/>
                         </group>

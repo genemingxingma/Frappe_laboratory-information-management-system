@@ -13,7 +13,7 @@ Features:
 - Portal request/report and AI interpretation functions
 - ISO 15189-oriented quality, calibration, sanitation, and governance workflows
 """,
-    "version": "19.0.2.0.56",
+    "version": "19.0.2.0.57",
     "category": "Healthcare",
     "author": "mamingxing",
     "website": "https://www.imytest.com",
